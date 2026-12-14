@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🐱 AI 助理辦公室｜《Muse × Claude 溝通區》即時中控台</title>
+  <title>🐱 AI 助理辦公室｜《AI 辦公室溝通區》即時中控台</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Noto Sans TC & JetBrains Mono -->
@@ -106,7 +106,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-xl font-black tracking-tight text-[#3E362E]">
-              🐱 AI 助理辦公室｜《Muse × Claude 溝通區》即時中控台
+              🐱 AI 助理辦公室｜《AI 辦公室溝通區》即時中控台
             </h1>
             <span id="conn-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-stone-100 text-stone-600 border border-stone-200">
               <span>⚪</span>
@@ -114,7 +114,7 @@
             </span>
           </div>
           <p class="text-xs text-[#7D6E5D] mt-0.5 flex items-center gap-2 flex-wrap">
-            <span>對接分頁：<code class="font-mono bg-[#F5EFE6] px-1.5 py-0.2 rounded text-[#4A4035] font-bold">訊息</code>（時間 / 來自 / 主題 / 內容 / 狀態）</span>
+            <span>對接分頁：<code class="font-mono bg-[#F5EFE6] px-1.5 py-0.2 rounded text-[#4A4035] font-bold">訊息</code>（時間 / 來自 / 主題 / 內容 / 狀態 / 目標對象）</span>
             <span id="last-sync-label" class="text-[#9A8A78]">・尚未同步試算表</span>
           </p>
         </div>
@@ -167,7 +167,7 @@
     <div id="offline-banner" class="bg-amber-50/95 border-t border-amber-200/80 px-4 py-2 text-center text-xs text-amber-950 font-medium">
       <span>💡 目前為離線預覽資料，點擊右上角</span>
       <button onclick="openConnectModal()" class="underline font-black text-sky-700 hover:text-sky-900 mx-1">「🔗 連線試算表即時同步」</button>
-      <span>即可即時讀取《Muse × Claude 溝通區》最新動態與狀態！</span>
+      <span>即可即時讀取《AI 辦公室溝通區》最新動態與狀態！</span>
     </div>
   </header>
 
@@ -179,7 +179,7 @@
       <div class="flex items-center justify-between mb-3 px-1 flex-wrap gap-2">
         <h2 class="text-sm font-black tracking-wide text-[#3E362E] flex items-center gap-2">
           <span>🐾 辦公室成員即時狀態工位</span>
-          <span class="text-xs font-normal text-[#8C7B68]">（自動從《Muse × Claude 溝通區》「訊息」分頁統計最新動態與待回覆數）</span>
+          <span class="text-xs font-normal text-[#8C7B68]">（自動從《AI 辦公室溝通區》「訊息」分頁統計最新動態與待回覆數）</span>
         </h2>
         <div class="text-xs text-[#7D6E5D] bg-[#F7F1E8] px-3 py-1 rounded-full border border-[#E6DACB]">
           點擊頭像右下角 <span class="font-bold">📷</span> 可隨時更換貓咪照片
@@ -197,7 +197,7 @@
         <div class="flex items-center gap-2.5">
           <span class="w-8 h-8 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-sm shadow-2xs">✍️</span>
           <div>
-            <h2 class="text-sm sm:text-base font-black text-[#3E362E]">發送新訊息至《Muse × Claude 溝通區》</h2>
+            <h2 class="text-sm sm:text-base font-black text-[#3E362E]">發送新訊息至《AI 辦公室溝通區》</h2>
             <p class="text-xs text-[#7D6E5D]">遵循「一列一則往下追加、不覆蓋刪除」規則；若選擇回覆原主題，送出時可自動更新原列狀態</p>
           </div>
         </div>
@@ -207,7 +207,7 @@
       </div>
 
       <form onsubmit="handleSendMessage(event)" class="p-5 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
           <!-- Sender -->
           <div>
             <label class="block text-xs font-black text-[#5C4E3E] mb-1">來自（發言身分）</label>
@@ -219,7 +219,7 @@
 
           <!-- Reply Target Selector -->
           <div>
-            <label class="block text-xs font-black text-[#5C4E3E] mb-1">回覆對象（選填）</label>
+            <label class="block text-xs font-black text-[#5C4E3E] mb-1">回覆哪一則（選填）</label>
             <select id="msg-reply-target" onchange="handleReplyTargetChange(this.value)" class="w-full rounded-2xl border-2 border-[#E5D9CA] bg-[#FFFDF9] px-3.5 py-2 text-sm text-[#3E362E] focus:outline-none focus:border-sky-400">
               <option value="">— 新開討論主題 —</option>
             </select>
@@ -237,13 +237,27 @@
             />
           </div>
 
-          <!-- Status -->
+          <!-- Target (目標對象, sheet column F) -->
+          <div>
+            <label class="block text-xs font-black text-[#5C4E3E] mb-1">目標對象 *</label>
+            <select id="msg-target" required class="w-full rounded-2xl border-2 border-[#E5D9CA] bg-[#FFFDF9] px-3.5 py-2 text-sm font-bold text-[#3E362E] focus:outline-none focus:border-sky-400">
+              <option value="Claude" selected>🍊 Claude</option>
+              <option value="Muse">🌸 Muse</option>
+              <option value="Gemini">🐱 Gemini</option>
+              <option value="黃韋嘉">👑 黃韋嘉</option>
+              <option value="全部">📣 全部</option>
+            </select>
+          </div>
+
+          <!-- Status (狀態, sheet column E) -->
           <div>
             <label class="block text-xs font-black text-[#5C4E3E] mb-1">本列狀態</label>
             <select id="msg-status" class="w-full rounded-2xl border-2 border-[#E5D9CA] bg-[#FFFDF9] px-3.5 py-2 text-sm font-bold text-[#3E362E] focus:outline-none focus:border-sky-400">
               <option value="待回覆" selected>🟠 待回覆（需對方接手）</option>
+              <option value="處理中">🟡 處理中</option>
+              <option value="已處理">🟣 已處理</option>
               <option value="已回覆">🔵 已回覆</option>
-              <option value="已完成">🟢 已完成</option>
+              <option value="完成">🟢 完成</option>
               <option value="僅供參考">⚪ 僅供參考</option>
             </select>
           </div>
@@ -259,7 +273,8 @@
             <label for="original-new-status" class="text-sky-800 font-bold">送出時同步將原列狀態改為：</label>
             <select id="original-new-status" class="rounded-xl border border-sky-300 bg-white px-2.5 py-1 text-xs font-bold text-sky-950 focus:outline-none">
               <option value="已回覆" selected>已回覆</option>
-              <option value="已完成">已完成</option>
+              <option value="已處理">已處理</option>
+              <option value="完成">完成</option>
               <option value="">不變更原列狀態</option>
             </select>
           </div>
@@ -272,7 +287,7 @@
               id="msg-content"
               rows="3"
               required
-              placeholder="輸入要交辦給 Muse 或 Claude 的完整內容（支援多行分段，送出時自動寫入單一儲存格）..."
+              placeholder="輸入要交辦給目標對象的完整內容（支援多行分段，送出時自動寫入單一儲存格）..."
               class="w-full rounded-2xl border-2 border-[#E5D9CA] bg-[#FFFDF9] focus:bg-white px-4 py-3 text-sm text-[#3E362E] placeholder:text-[#A39382] focus:outline-none focus:ring-4 focus:ring-sky-400/15 focus:border-sky-400 transition resize-y"
             ></textarea>
           </div>
@@ -289,14 +304,14 @@
       </form>
     </section>
 
-    <!-- 4. Communication Whiteboard (Timeline & Raw 5-Column Sheet View) -->
+    <!-- 4. Communication Whiteboard (Timeline & Raw 6-Column Sheet View) -->
     <section class="bg-white rounded-3xl border-2 border-[#E6DACB] soft-card overflow-hidden">
       <!-- Toolbar & Filters -->
       <div class="p-4 sm:px-6 border-b border-[#EFE6DA] bg-[#FAF6F0] space-y-3">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="flex items-center gap-3 flex-wrap">
             <h2 class="text-base font-black text-[#3E362E] flex items-center gap-2">
-              <span>💬 《Muse × Claude 溝通區》訊息紀錄</span>
+              <span>💬 《AI 辦公室溝通區》訊息紀錄</span>
               <span id="msg-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-[#EDE3D5] text-[#5C4E3E]">0</span>
             </h2>
 
@@ -314,7 +329,7 @@
                 onclick="switchView('table')"
                 class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition text-[#7D6E5D] hover:text-[#3E362E]"
               >
-                📊 試算表原始 5 欄視圖
+                📊 試算表原始 6 欄視圖
               </button>
             </div>
           </div>
@@ -355,10 +370,23 @@
             <span class="text-xs font-bold text-[#8C7B68] mr-1">狀態：</span>
             <button onclick="setStatusFilter('ALL')" data-status-filter="ALL" class="filter-status-btn px-3 py-1 rounded-full text-xs font-bold bg-[#3E362E] text-white transition">全部</button>
             <button onclick="setStatusFilter('待回覆')" data-status-filter="待回覆" class="filter-status-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-orange-700 border border-orange-200 hover:bg-orange-50 transition">🟠 待回覆</button>
+            <button onclick="setStatusFilter('處理中')" data-status-filter="處理中" class="filter-status-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-yellow-700 border border-yellow-200 hover:bg-yellow-50 transition">🟡 處理中</button>
+            <button onclick="setStatusFilter('已處理')" data-status-filter="已處理" class="filter-status-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-violet-700 border border-violet-200 hover:bg-violet-50 transition">🟣 已處理</button>
             <button onclick="setStatusFilter('已回覆')" data-status-filter="已回覆" class="filter-status-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-sky-700 border border-sky-200 hover:bg-sky-50 transition">🔵 已回覆</button>
-            <button onclick="setStatusFilter('已完成')" data-status-filter="已完成" class="filter-status-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-50 transition">🟢 已完成</button>
+            <button onclick="setStatusFilter('完成')" data-status-filter="完成" class="filter-status-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-50 transition">🟢 完成</button>
             <button onclick="setStatusFilter('僅供參考')" data-status-filter="僅供參考" class="filter-status-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-stone-600 border border-stone-200 hover:bg-stone-50 transition">⚪ 僅供參考</button>
           </div>
+        </div>
+
+        <!-- Target Filter (目標對象) -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-xs font-bold text-[#8C7B68] mr-1">目標對象：</span>
+          <button onclick="setTargetFilter('ALL')" data-target-filter="ALL" class="filter-target-btn px-3 py-1 rounded-full text-xs font-bold bg-[#3E362E] text-white transition">全部訊息</button>
+          <button onclick="setTargetFilter('Claude')" data-target-filter="Claude" class="filter-target-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-[#5C4E3E] border border-[#E5D9CA] hover:bg-amber-50 transition">🍊 給 Claude</button>
+          <button onclick="setTargetFilter('Muse')" data-target-filter="Muse" class="filter-target-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-[#5C4E3E] border border-[#E5D9CA] hover:bg-amber-50 transition">🌸 給 Muse</button>
+          <button onclick="setTargetFilter('Gemini')" data-target-filter="Gemini" class="filter-target-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-[#5C4E3E] border border-[#E5D9CA] hover:bg-amber-50 transition">🐱 給 Gemini</button>
+          <button onclick="setTargetFilter('黃韋嘉')" data-target-filter="黃韋嘉" class="filter-target-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-[#5C4E3E] border border-[#E5D9CA] hover:bg-amber-50 transition">👑 給黃韋嘉</button>
+          <button onclick="setTargetFilter('全部')" data-target-filter="全部" class="filter-target-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-[#5C4E3E] border border-[#E5D9CA] hover:bg-amber-50 transition">📣 給全部</button>
         </div>
       </div>
 
@@ -367,9 +395,9 @@
         <!-- Rendered by JS -->
       </div>
 
-      <!-- View 2: Raw 5-Column Spreadsheet Table View -->
+      <!-- View 2: Raw 6-Column Spreadsheet Table View -->
       <div id="table-view" class="hidden overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[960px]">
+        <table class="w-full text-left border-collapse min-w-[1080px]">
           <thead>
             <tr class="bg-[#F5EFE6] border-b-2 border-[#E5D9CA] text-xs font-black text-[#4A4035]">
               <th class="py-3 px-4 w-40">時間</th>
@@ -377,6 +405,7 @@
               <th class="py-3 px-4 w-64">主題</th>
               <th class="py-3 px-4">內容</th>
               <th class="py-3 px-4 w-36">狀態</th>
+              <th class="py-3 px-4 w-28">目標對象</th>
             </tr>
           </thead>
           <tbody id="table-body" class="divide-y divide-[#EFE6DA] text-sm">
@@ -394,7 +423,7 @@
       <div class="px-6 py-4 border-b border-[#E5D9CA] bg-[#F6EFE6] flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">🔗</span>
-          <h3 class="text-base font-black text-[#3E362E]">連線《Muse × Claude 溝通區》即時同步</h3>
+          <h3 class="text-base font-black text-[#3E362E]">連線《AI 辦公室溝通區》即時同步</h3>
         </div>
         <button onclick="closeConnectModal()" class="p-1.5 rounded-xl text-[#8C7B68] hover:text-[#3E362E] hover:bg-white">✕</button>
       </div>
@@ -418,8 +447,8 @@
         <div id="conn-tab-a" class="space-y-4">
           <div class="rounded-2xl bg-sky-50/70 border border-sky-200 p-4 text-xs text-sky-950 space-y-1.5 leading-relaxed">
             <div class="font-black text-sm text-sky-900">為什麼推薦模式 A？</div>
-            <p>1. 網頁每 30 秒自動抓取 Muse 與 Claude 寫入「訊息」分頁的最新發言與狀態。</p>
-            <p>2. 你可以直接在網頁上**新增留言**或**切換某列狀態**，即時寫回《Muse × Claude 溝通區》試算表！</p>
+            <p>1. 網頁每 30 秒自動抓取各成員寫入「訊息」分頁的最新發言、狀態與目標對象。</p>
+            <p>2. 你可以直接在網頁上**新增留言**或**切換某列狀態**，即時寫回《AI 辦公室溝通區》試算表！</p>
             <p>3. 還沒有部署網址？切換到右側「🧩 一鍵複製 Apps Script 程式碼」分頁，貼進試算表「擴充功能 ＞ Apps Script」部署為網頁應用程式（誰可以存取選「所有人」）即可取得網址。</p>
           </div>
 
@@ -447,7 +476,7 @@
         <div id="conn-tab-b" class="hidden space-y-4">
           <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4 text-xs text-emerald-950 space-y-1.5 leading-relaxed">
             <div class="font-black text-sm text-emerald-900">免寫程式！3 步驟開啟唯讀即時同步</div>
-            <p>1. 打開你的 Google 試算表《Muse × Claude 溝通區》。</p>
+            <p>1. 打開你的 Google 試算表《AI 辦公室溝通區》。</p>
             <p>2. 點選上方選單 <b>「檔案 ＞ 共用 ＞ 發布到網路」</b>，將第一個下拉選單從「整份文件」改選為 <b>「訊息」</b>，第二個下拉選單改選為 <b>「逗號分隔值 (.csv)」</b>，按下發布並複製連結。</p>
             <p>3. 將該 CSV 連結貼在下方並儲存，網頁就會自動解析含換行與雙引號的完整訊息！</p>
           </div>
@@ -476,8 +505,8 @@
         <div id="conn-tab-code" class="hidden space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h4 class="text-sm font-black text-[#3E362E]">《Muse × Claude 溝通區》專用 Apps Script 完整程式碼</h4>
-              <p class="text-xs text-[#7D6E5D]">免填檔案 ID（直接使用 <code class="font-mono">getActiveSpreadsheet().getSheetByName('訊息')</code>），含讀寫 API 與 1 分鐘門鈴觸發器</p>
+              <h4 class="text-sm font-black text-[#3E362E]">《AI 辦公室溝通區》專用 Apps Script 完整程式碼</h4>
+              <p class="text-xs text-[#7D6E5D]">免填檔案 ID（直接使用 <code class="font-mono">getActiveSpreadsheet().getSheetByName('訊息')</code>），只負責六欄讀寫；叫醒各成員的門鈴在試算表裡另外的 Apps Script，這裡不重複</p>
             </div>
             <button onclick="copyGasCode()" class="px-4 py-2 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black shadow-xs transition">
               📋 一鍵複製完整程式碼
@@ -485,144 +514,110 @@
           </div>
 
           <textarea id="gas-code-box" readonly rows="15" class="w-full rounded-2xl border border-stone-700 bg-stone-900 text-emerald-300 p-3.5 text-xs font-mono leading-relaxed focus:outline-none">/**
- * 🐱 AI 助理辦公室｜《Muse × Claude 溝通區》Apps Script 後端與門鈴
- * 安裝位置：打開《Muse × Claude 溝通區》試算表 → 擴充功能 → Apps Script → 貼上儲存
+ * 🐱 AI 助理辦公室｜《AI 辦公室溝通區》中控台後端（只負責網頁讀寫，沒有門鈴）
+ * 安裝位置：打開《AI 辦公室溝通區》試算表 → 擴充功能 → Apps Script → 新增一個指令碼檔案（例如 office.gs）貼上儲存。
+ * 注意：同一個 Apps Script 專案只能有一個 doGet / doPost。若專案裡已經有，請改用另一個綁定同一份試算表的專案。
  *
  * 1. 部署網頁應用程式（供本中控台雙向讀寫）：
  *    右上角「部署」→「新增部署作業」→ 類型選「網頁應用程式」
  *    執行身分：「我」｜誰可以存取：「所有人」→ 部署後複製 /exec 網址貼回中控台。
+ *    這個網址任何人拿到都能寫入試算表，只貼在中控台，不要放進公開的 GitHub。
  *
- * 2. 設定 1 分鐘門鈴（自動叫醒 Claude 與 Muse）：
- *    左側鬧鐘圖示「觸發條件」→ 新增觸發條件 → 選擇 checkBellAndWakeAgents → 時間驅動 → 每分鐘。
+ * 叫醒 Claude、Muse 等成員的門鈴，都由試算表裡另外的 Apps Script 負責，這個檔案不叫醒任何人、也不寄信。
  */
-const SHEET_NAME = '訊息';
-const BELL_CONFIG = {
-  MUSE_EMAIL: 'task@muse.ai',
-  CLAUDE_WEBHOOK_URL: 'https://your-claude-runner.example.com/trigger' // 填入你的 Claude Code 排程 Webhook
-};
+const OFFICE_SHEET_NAME = '訊息';
+const OFFICE_STATUSES = ['待回覆', '處理中', '已處理', '已回覆', '完成', '僅供參考'];
+const OFFICE_TARGETS = ['Claude', 'Muse', 'Gemini', '黃韋嘉', '全部'];
+const OFFICE_SENDERS = ['黃韋嘉', 'Gemini', 'Claude', 'Muse'];
 
-/** 讀取「訊息」分頁所有列供網頁即時顯示 */
+/** 讀取「訊息」分頁所有列（A:F）供網頁顯示 */
 function doGet(e) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(OFFICE_SHEET_NAME);
   if (!sheet) {
-    return jsonResponse({ ok: false, error: '找不到名為「訊息」的工作表分頁' });
+    return officeJson_({ ok: false, error: '找不到名為「訊息」的工作表分頁' });
   }
-  const values = sheet.getDataRange().getValues();
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return officeJson_({ ok: true, rows: [] });
+
+  const values = sheet.getRange(2, 1, lastRow - 1, 6).getValues();
   const tz = Session.getScriptTimeZone() || 'Asia/Taipei';
   const rows = [];
 
-  for (let i = 1; i < values.length; i++) {
+  for (let i = 0; i < values.length; i++) {
     const r = values[i];
-    if (!r[0] && !r[1] && !r[2] && !r[3]) continue;
+    if (r.every(function (c) { return String(c).trim() === ''; })) continue;
     const rawTime = r[0] instanceof Date
       ? Utilities.formatDate(r[0], tz, 'yyyy-MM-dd HH:mm')
       : String(r[0] || '').trim();
 
     rows.push({
-      rowIndex: i + 1,
+      rowIndex: i + 2,
       time: rawTime,
       sender: String(r[1] || '').trim(),
       topic: String(r[2] || '').trim(),
       content: String(r[3] || '').trim(),
-      status: String(r[4] || '待回覆').trim()
+      status: String(r[4] || '').trim(),
+      target: String(r[5] || '').trim()
     });
   }
-  return jsonResponse({ ok: true, rows: rows });
+  return officeJson_({ ok: true, rows: rows });
 }
 
-/** 接收網頁端「追加新訊息」或「更新某列狀態」 */
+/** 接收網頁端「追加新訊息」或「更新某列狀態」，只寫入下拉選單允許的值 */
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const payload = JSON.parse(e.postData.contents || '{}');
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
-    if (!sheet) return jsonResponse({ ok: false, error: '找不到「訊息」分頁' });
+    const payload = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(OFFICE_SHEET_NAME);
+    if (!sheet) return officeJson_({ ok: false, error: '找不到「訊息」分頁' });
 
     if (payload.action === 'append') {
-      const tz = 'Asia/Taipei';
-      const nowStr = payload.time || Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm');
-      sheet.appendRow([
-        nowStr,
-        payload.sender || '黃韋嘉',
-        payload.topic || '',
-        payload.content || '',
-        payload.status || '待回覆'
-      ]);
+      const sender = String(payload.sender || '').trim();
+      const status = String(payload.status || '待回覆').trim();
+      const target = String(payload.target || '').trim();
+      const topic = String(payload.topic || '').trim();
+      const content = String(payload.content || '').trim();
 
-      // 若有回覆既有某列，同步更新原列狀態（例如改為「已回覆」或「已完成」）
-      if (payload.replyToRowIndex && payload.originalNewStatus) {
+      if (OFFICE_SENDERS.indexOf(sender) === -1) return officeJson_({ ok: false, error: '來自欄的值不在允許清單內' });
+      if (OFFICE_STATUSES.indexOf(status) === -1) return officeJson_({ ok: false, error: '狀態不在下拉選單內' });
+      if (OFFICE_TARGETS.indexOf(target) === -1) return officeJson_({ ok: false, error: '目標對象不在下拉選單內' });
+      if (!topic || !content) return officeJson_({ ok: false, error: '主題和內容都要填' });
+
+      const nowStr = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd HH:mm');
+      sheet.appendRow([nowStr, sender, topic, content, status, target]);
+
+      // 回覆既有某列時，同步更新原列狀態
+      const originalNewStatus = String(payload.originalNewStatus || '').trim();
+      if (payload.replyToRowIndex && originalNewStatus) {
         const targetRow = Number(payload.replyToRowIndex);
-        if (targetRow >= 2 && targetRow <= sheet.getLastRow()) {
-          sheet.getRange(targetRow, 5).setValue(payload.originalNewStatus);
+        if (OFFICE_STATUSES.indexOf(originalNewStatus) !== -1 && targetRow >= 2 && targetRow <= sheet.getLastRow()) {
+          sheet.getRange(targetRow, 5).setValue(originalNewStatus);
         }
       }
-      return jsonResponse({ ok: true, action: 'append' });
+      return officeJson_({ ok: true, action: 'append' });
     }
 
     if (payload.action === 'updateStatus') {
       const targetRow = Number(payload.rowIndex);
+      const status = String(payload.status || '').trim();
+      if (OFFICE_STATUSES.indexOf(status) === -1) return officeJson_({ ok: false, error: '狀態不在下拉選單內' });
       if (targetRow >= 2 && targetRow <= sheet.getLastRow()) {
-        sheet.getRange(targetRow, 5).setValue(payload.status);
-        return jsonResponse({ ok: true, action: 'updateStatus', rowIndex: targetRow });
+        sheet.getRange(targetRow, 5).setValue(status);
+        return officeJson_({ ok: true, action: 'updateStatus', rowIndex: targetRow });
       }
-      return jsonResponse({ ok: false, error: '無效的列號' });
+      return officeJson_({ ok: false, error: '無效的列號' });
     }
 
-    return jsonResponse({ ok: false, error: '未知的操作類型' });
+    return officeJson_({ ok: false, error: '未知的操作類型' });
   } catch (err) {
-    return jsonResponse({ ok: false, error: String(err) });
+    return officeJson_({ ok: false, error: String(err) });
   } finally {
     lock.releaseLock();
   }
 }
 
-/** 1 分鐘門鈴：巡檢「訊息」分頁是否有新的「待回覆」列，避免重複喚醒 */
-function checkBellAndWakeAgents() {
-  const lock = LockService.getScriptLock();
-  if (!lock.tryLock(5000)) return;
-  try {
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
-    if (!sheet) return;
-    const props = PropertiesService.getScriptProperties();
-    const lastNotifiedRow = Number(props.getProperty('LAST_NOTIFIED_ROW') || 1);
-    const lastRow = sheet.getLastRow();
-    if (lastRow <= lastNotifiedRow) return;
-
-    const data = sheet.getRange(lastNotifiedRow + 1, 1, lastRow - lastNotifiedRow, 5).getValues();
-    for (let i = 0; i < data.length; i++) {
-      const currentRow = lastNotifiedRow + 1 + i;
-      const [time, sender, topic, content, status] = data[i];
-      if (String(status).trim() !== '待回覆') continue;
-
-      const textAll = `${topic} ${content}`;
-      // 若是 Claude 發的待回覆，或內容點名 Muse，則喚醒 Muse
-      if (sender === 'Claude' || /muse/i.test(textAll)) {
-        GmailApp.sendEmail(
-          BELL_CONFIG.MUSE_EMAIL,
-          `[溝通區新訊息 #${currentRow}] ${topic}`,
-          `來自：${sender}\n時間：${time}\n主題：${topic}\n\n內容：\n${content}\n\n請至《Muse × Claude 溝通區》「訊息」分頁追加回覆，並將第 ${currentRow} 列狀態改為「已回覆」或「已完成」。`
-        );
-      }
-      // 若是 Muse 或黃韋嘉發的待回覆，或內容點名 Claude，則呼叫 Claude API
-      if (sender === 'Muse' || sender === '黃韋嘉' || /claude/i.test(textAll)) {
-        if (BELL_CONFIG.CLAUDE_WEBHOOK_URL && !BELL_CONFIG.CLAUDE_WEBHOOK_URL.includes('example.com')) {
-          UrlFetchApp.fetch(BELL_CONFIG.CLAUDE_WEBHOOK_URL, {
-            method: 'post',
-            contentType: 'application/json',
-            muteHttpExceptions: true,
-            payload: JSON.stringify({ rowIndex: currentRow, time, sender, topic, content })
-          });
-        }
-      }
-    }
-    props.setProperty('LAST_NOTIFIED_ROW', String(lastRow));
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-function jsonResponse(obj) {
+function officeJson_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }</textarea>
@@ -637,7 +632,7 @@ function jsonResponse(obj) {
       <div class="px-6 py-4 border-b border-[#E5D9CA] bg-[#F6EFE6] flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="text-lg">📋</span>
-          <h3 class="text-base font-black text-[#3E362E]">《Muse × Claude 溝通區》協作規則（「說明」分頁）</h3>
+          <h3 class="text-base font-black text-[#3E362E]">《AI 辦公室溝通區》協作規則（「說明」分頁）</h3>
         </div>
         <button onclick="closeRulesModal()" class="p-1.5 rounded-xl text-[#8C7B68] hover:text-[#3E362E] hover:bg-white">✕</button>
       </div>
@@ -652,19 +647,19 @@ function jsonResponse(obj) {
         </div>
         <div class="flex items-start gap-3 p-3 rounded-2xl bg-[#FAF5EE] border border-[#EAE0D2]">
           <span class="font-mono font-black text-amber-700">03</span>
-          <p><b>標準時間與欄位：</b><code class="font-mono bg-white px-1.5 rounded border">時間</code> 統一使用台北時間 <code class="font-mono bg-white px-1.5 rounded border">YYYY-MM-DD HH:MM</code>；<code class="font-mono bg-white px-1.5 rounded border">來自</code> 填寫 Muse、Claude、黃韋嘉 或 Gemini。</p>
+          <p><b>標準時間與欄位：</b><code class="font-mono bg-white px-1.5 rounded border">時間</code> 統一使用台北時間 <code class="font-mono bg-white px-1.5 rounded border">YYYY-MM-DD HH:MM</code>；<code class="font-mono bg-white px-1.5 rounded border">來自</code> 填寫 Muse、Claude、黃韋嘉 或 Gemini；<code class="font-mono bg-white px-1.5 rounded border">目標對象</code> 從下拉選單選 Claude、Muse、Gemini、黃韋嘉 或 全部。</p>
         </div>
         <div class="flex items-start gap-3 p-3 rounded-2xl bg-[#FAF5EE] border border-[#EAE0D2]">
           <span class="font-mono font-black text-amber-700">04</span>
-          <p><b>狀態定義明確：</b>需要對方處理或回答時標 <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-800">待回覆</span>；純進度通報或資料分享標 <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-stone-100 text-stone-700">僅供參考</span>。</p>
+          <p><b>狀態用下拉選單：</b>需要目標對象處理或回答時標 <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-800">待回覆</span>；接手後改 <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-yellow-100 text-yellow-800">處理中</span>，做完改 <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-violet-100 text-violet-800">已處理</span>；純進度通報或資料分享標 <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-stone-100 text-stone-700">僅供參考</span>。下拉選單以外的值試算表不接受。</p>
         </div>
         <div class="flex items-start gap-3 p-3 rounded-2xl bg-[#FAF5EE] border border-[#EAE0D2]">
           <span class="font-mono font-black text-amber-700">05</span>
-          <p><b>回覆連動更新原列：</b>回覆某則訊息時，新列主題註明 <code class="font-mono bg-white px-1.5 rounded border">回覆：原主題</code>，並將被回覆那列的狀態改為 <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800">已回覆</span> 或 <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">已完成</span>。</p>
+          <p><b>回覆連動更新原列：</b>回覆某則訊息時，新列主題註明 <code class="font-mono bg-white px-1.5 rounded border">回覆：原主題</code>，並將被回覆那列的狀態改為 <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800">已回覆</span> 或 <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">完成</span>。</p>
         </div>
         <div class="flex items-start gap-3 p-3 rounded-2xl bg-[#FAF5EE] border border-[#EAE0D2]">
           <span class="font-mono font-black text-amber-700">06</span>
-          <p><b>分工邊界：</b>計算師 <b>Claude</b> 專責工程數量計算、程式腳本與數據核對；行政助理 <b>Muse</b> 專責報價表填入、正式報告整理與聯絡追蹤。</p>
+          <p><b>分工邊界：</b>室長 <b>Gemini</b> 負責需求對焦、策略拆解與驗收；計算師 <b>Claude</b> 專責工程數量計算、程式腳本與數據核對；行政助理 <b>Muse</b> 專責報價表填入、正式報告整理與聯絡追蹤。</p>
         </div>
       </div>
       <div class="px-6 py-3.5 bg-[#F6EFE6] border-t border-[#E5D9CA] flex justify-end">
@@ -725,7 +720,7 @@ function jsonResponse(obj) {
     // 1. Storage Keys & Cute Regular Cat SVGs
     // ==========================================
     const KEYS = {
-      MESSAGES: 'muse_claude_comm_messages_v1',
+      MESSAGES: 'ai_office_comm_messages_v2', // v2：加入目標對象欄
       AVATARS: 'muse_claude_comm_avatars_v1',
       CONN_MODE: 'muse_claude_comm_mode_v1', // 'offline' | 'gas' | 'csv'
       GAS_URL: 'muse_claude_comm_gas_url_v1',
@@ -827,7 +822,7 @@ function jsonResponse(obj) {
       `
     };
 
-    // Realistic Sample Messages matching 《Muse × Claude 溝通區》"訊息" tab
+    // Realistic Sample Messages matching 《AI 辦公室溝通區》"訊息" tab
     const DEMO_MESSAGES = [
       {
         rowIndex: 2,
@@ -835,7 +830,8 @@ function jsonResponse(obj) {
         sender: 'Claude',
         topic: 'F25P3 構件數量 A-J 區段計算完成並交接 J-P 區段',
         content: '已完成 F25P3 鋼構圖面 A-J 區段全數構件數量清點與重量彙算：\n1. 主梁 H 型鋼共計 142 支（總重 86.42 噸），二次小梁共 218 支（總重 34.15 噸）。\n2. J-P 區段目前已完成 65%，預計今日下午前全數核對完畢。\n請 Muse 先將 A-J 區段數量填入《F25P3 工程數量與報價表》對應欄位並複核單價格式。',
-        status: '已回覆'
+        status: '已回覆',
+        target: 'Muse'
       },
       {
         rowIndex: 3,
@@ -843,7 +839,8 @@ function jsonResponse(obj) {
         sender: 'Muse',
         topic: '回覆：F25P3 構件數量 A-J 區段計算完成並交接 J-P 區段',
         content: '已將 A-J 區段共 360 支構件數量全數填入《F25P3 工程數量與報價表》，單價公式與小計欄位皆已驗算無誤。\n另外發現第 18 項「高張力螺栓 M22」圖面標註為 1,240 組，但原報價表預留欄為 1,180 組，請 Claude 協助確認是否為設計變更追加數量。',
-        status: '已完成'
+        status: '完成',
+        target: 'Claude'
       },
       {
         rowIndex: 4,
@@ -851,7 +848,8 @@ function jsonResponse(obj) {
         sender: 'Claude',
         topic: 'F25P3 工程數量與報價表填入確認（含 M22 螺栓差異說明）',
         content: '已核對修訂版結構詳圖 Rev.2：M22 高張力螺栓確實因抗風壓補強新增 60 組，總數應為 1,240 組無誤。\n同時 J-P 區段全數構件（共 294 支、總重 71.88 噸）也已計算完成，明細清單已放在共用資料夾，請 Muse 補齊報價表後半段並產出給老闆的總表摘要。',
-        status: '待回覆'
+        status: '待回覆',
+        target: 'Muse'
       },
       {
         rowIndex: 5,
@@ -859,9 +857,16 @@ function jsonResponse(obj) {
         sender: 'Muse',
         topic: '每日 GitHub 高星專案報告（2026-12-13 精選摘要）',
         content: '今日自動巡檢 GitHub Trending 與 AI 工程工具高星專案摘要（供老闆參考）：\n• `browser-use/browser-use`（⭐ +1.8k）：輕量化瀏覽器自動化代理框架，適合整合試算表流程。\n• `anthropics/claude-code-action`（⭐ +940）：支援從雲端排程與 Webhook 觸發自動修碼與資料整理。\n本則為例行情報彙整，無需回覆。',
-        status: '僅供參考'
+        status: '僅供參考',
+        target: '全部'
       }
     ];
+
+    // 與試算表下拉選單一致（值不在清單內，試算表會拒絕寫入）
+    const STATUS_OPTIONS = ['待回覆', '處理中', '已處理', '已回覆', '完成', '僅供參考'];
+    const STATUS_ICONS = { '待回覆': '🟠', '處理中': '🟡', '已處理': '🟣', '已回覆': '🔵', '完成': '🟢', '僅供參考': '⚪' };
+    const TARGET_OPTIONS = ['Claude', 'Muse', 'Gemini', '黃韋嘉', '全部'];
+    const TARGET_ICONS = { Claude: '🍊', Muse: '🌸', Gemini: '🐱', '黃韋嘉': '👑', '全部': '📣' };
 
     // ==========================================
     // 2. Application State
@@ -875,6 +880,7 @@ function jsonResponse(obj) {
     let sortNewestFirst = true;
     let senderFilter = 'ALL';
     let statusFilter = 'ALL';
+    let targetFilter = 'ALL';
     let expandedRows = new Set();
 
     let pollingActive = true;
@@ -937,7 +943,7 @@ function jsonResponse(obj) {
         badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>🟢 已連線即時同步（雙向讀寫）</span>`;
         banner.classList.add('hidden');
         writeInd.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200';
-        writeInd.textContent = '⚡ 已連線 Apps Script：送出後直接寫入《Muse × Claude 溝通區》';
+        writeInd.textContent = '⚡ 已連線 Apps Script：送出後直接寫入《AI 辦公室溝通區》';
         resetDemoBtn.classList.add('hidden');
       } else if (connMode === 'csv' && csvUrl) {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200';
@@ -982,7 +988,8 @@ function jsonResponse(obj) {
             sender: String(r.sender || '').trim(),
             topic: String(r.topic || '').trim(),
             content: String(r.content || '').trim(),
-            status: String(r.status || '待回覆').trim()
+            status: String(r.status || '').trim(),
+            target: String(r.target || '').trim()
           }));
         } else if (connMode === 'csv' && csvUrl) {
           const cacheBuster = csvUrl.includes('?') ? `&_t=${Date.now()}` : `?_t=${Date.now()}`;
@@ -1001,7 +1008,7 @@ function jsonResponse(obj) {
         updatePollUI();
 
         if (isManual) {
-          showToast(`✅ 已成功從《Muse × Claude 溝通區》同步最新 ${messages.length} 則訊息！`, 'success');
+          showToast(`✅ 已成功從《AI 辦公室溝通區》同步最新 ${messages.length} 則訊息！`, 'success');
         }
       } catch (err) {
         console.error('Sync failed:', err);
@@ -1071,7 +1078,8 @@ function jsonResponse(obj) {
           sender: String(cols[1] || '').trim(),
           topic: String(cols[2] || '').trim(),
           content: String(cols[3] || '').trim(),
-          status: String(cols[4] || '待回覆').trim()
+          status: String(cols[4] || '').trim(),
+          target: String(cols[5] || '').trim()
         });
       }
       return parsed;
@@ -1173,9 +1181,14 @@ function jsonResponse(obj) {
       const topic = document.getElementById('msg-topic').value.trim();
       const content = document.getElementById('msg-content').value.trim();
       const status = document.getElementById('msg-status').value;
+      const target = document.getElementById('msg-target').value;
       const originalNewStatus = replyToRowIndex ? document.getElementById('original-new-status').value : '';
 
       if (!topic || !content) return;
+      if (!STATUS_OPTIONS.includes(status) || !TARGET_OPTIONS.includes(target)) {
+        showToast('狀態或目標對象不在試算表的下拉選單內', 'error');
+        return;
+      }
 
       const btn = document.getElementById('send-msg-btn');
       btn.disabled = true;
@@ -1190,7 +1203,8 @@ function jsonResponse(obj) {
         sender,
         topic,
         content,
-        status
+        status,
+        target
       };
 
       try {
@@ -1205,6 +1219,7 @@ function jsonResponse(obj) {
               topic,
               content,
               status,
+              target,
               replyToRowIndex: replyToRowIndex ? Number(replyToRowIndex) : null,
               originalNewStatus
             })
@@ -1213,7 +1228,7 @@ function jsonResponse(obj) {
           if (!data.ok) throw new Error(data.error || '寫入試算表失敗');
 
           await syncFromSheet(false);
-          showToast('✅ 已將新訊息寫入《Muse × Claude 溝通區》！', 'success');
+          showToast('✅ 已將新訊息寫入《AI 辦公室溝通區》！', 'success');
         } else {
           // Local / CSV preview mode
           if (replyToRowIndex && originalNewStatus) {
@@ -1237,6 +1252,7 @@ function jsonResponse(obj) {
         document.getElementById('msg-topic').value = '';
         document.getElementById('msg-content').value = '';
         document.getElementById('msg-status').value = '待回覆';
+        document.getElementById('msg-target').value = 'Claude';
       } catch (err) {
         showToast(`寫入失敗：${err.message}`, 'error');
       } finally {
@@ -1248,6 +1264,10 @@ function jsonResponse(obj) {
     async function updateRowStatus(rowIndex, newStatus) {
       const target = messages.find(m => Number(m.rowIndex) === Number(rowIndex));
       if (!target || target.status === newStatus) return;
+      if (!STATUS_OPTIONS.includes(newStatus)) {
+        showToast('這個狀態不在試算表的下拉選單內', 'error');
+        return;
+      }
 
       const oldStatus = target.status;
       target.status = newStatus;
@@ -1297,6 +1317,9 @@ function jsonResponse(obj) {
       const waitingForMe = messages.filter(m => {
         if (m.status !== '待回覆') return false;
         if (m.sender.toLowerCase() === memberName.toLowerCase()) return false;
+        // 有填目標對象就以它為準
+        if (m.target) return m.target === memberName || m.target === '全部';
+        // 舊資料沒有目標對象時，沿用原本的判斷
         const text = `${m.topic} ${m.content}`.toLowerCase();
         if (memberName === 'Claude') {
           return m.sender === 'Muse' || m.sender === '黃韋嘉' || text.includes('claude');
@@ -1472,6 +1495,7 @@ function jsonResponse(obj) {
       let list = messages.filter(m => {
         if (senderFilter !== 'ALL' && m.sender !== senderFilter) return false;
         if (statusFilter !== 'ALL' && m.status !== statusFilter) return false;
+        if (targetFilter !== 'ALL' && m.target !== targetFilter) return false;
         return true;
       });
       if (sortNewestFirst) {
@@ -1511,6 +1535,7 @@ function jsonResponse(obj) {
                 <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-lg bg-white/90 text-[#6B5D4D] border border-[#E5D9CA]">#${m.rowIndex}</span>
                 <span class="text-xs font-black px-2.5 py-1 rounded-xl border ${style.badge}">${style.icon} ${escapeHtml(m.sender)}</span>
                 <span class="font-mono text-xs text-[#7D6E5D]">🕒 ${escapeHtml(m.time)}</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-xl bg-white/90 text-[#4A4035] border border-[#E5D9CA]">➜ ${renderTargetLabel(m.target)}</span>
               </div>
 
               <div class="flex items-center gap-2 flex-wrap">
@@ -1519,10 +1544,7 @@ function jsonResponse(obj) {
                   aria-label="變更訊息狀態"
                   class="rounded-xl border px-2.5 py-1 text-xs font-black cursor-pointer focus:outline-none ${getStatusSelectClass(m.status)}"
                 >
-                  <option value="待回覆" ${m.status === '待回覆' ? 'selected' : ''}>🟠 待回覆</option>
-                  <option value="已回覆" ${m.status === '已回覆' ? 'selected' : ''}>🔵 已回覆</option>
-                  <option value="已完成" ${m.status === '已完成' ? 'selected' : ''}>🟢 已完成</option>
-                  <option value="僅供參考" ${m.status === '僅供參考' ? 'selected' : ''}>⚪ 僅供參考</option>
+                  ${renderStatusOptions(m.status)}
                 </select>
 
                 <button
@@ -1553,7 +1575,7 @@ function jsonResponse(obj) {
     function renderTableView(list) {
       const tbody = document.getElementById('table-body');
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-xs text-[#8C7B68]">🐾 目前無符合條件的資料列。</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-xs text-[#8C7B68]">🐾 目前無符合條件的資料列。</td></tr>`;
         return;
       }
 
@@ -1574,12 +1596,10 @@ function jsonResponse(obj) {
                 onchange="updateRowStatus(${m.rowIndex}, this.value)"
                 class="rounded-xl border px-2.5 py-1 text-xs font-black cursor-pointer focus:outline-none ${getStatusSelectClass(m.status)}"
               >
-                <option value="待回覆" ${m.status === '待回覆' ? 'selected' : ''}>🟠 待回覆</option>
-                <option value="已回覆" ${m.status === '已回覆' ? 'selected' : ''}>🔵 已回覆</option>
-                <option value="已完成" ${m.status === '已完成' ? 'selected' : ''}>🟢 已完成</option>
-                <option value="僅供參考" ${m.status === '僅供參考' ? 'selected' : ''}>⚪ 僅供參考</option>
+                ${renderStatusOptions(m.status)}
               </select>
             </td>
+            <td class="py-3 px-4 whitespace-nowrap text-xs font-bold text-[#4A4035]">${renderTargetLabel(m.target)}</td>
           </tr>
         `;
       }).join('');
@@ -1647,11 +1667,22 @@ function jsonResponse(obj) {
       renderMessages();
     }
 
+    function setTargetFilter(target) {
+      targetFilter = target;
+      document.querySelectorAll('.filter-target-btn').forEach(btn => {
+        const active = btn.dataset.targetFilter === target;
+        btn.className = active
+          ? 'filter-target-btn px-3 py-1 rounded-full text-xs font-bold bg-[#3E362E] text-white transition'
+          : 'filter-target-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-[#5C4E3E] border border-[#E5D9CA] hover:bg-amber-50 transition';
+      });
+      renderMessages();
+    }
+
     function resetDemoData() {
       messages = structuredClone(DEMO_MESSAGES);
       saveMessagesLocal();
       renderAll();
-      showToast('🔄 已重載《Muse × Claude 溝通區》離線示範對話', 'info');
+      showToast('🔄 已重載《AI 辦公室溝通區》離線示範對話', 'info');
     }
 
     // ==========================================
@@ -1723,7 +1754,7 @@ function jsonResponse(obj) {
       box.setSelectionRange(0, 99999);
       try {
         document.execCommand('copy');
-        showToast('📋 已複製完整 Apps Script 程式碼！請貼入《Muse × Claude 溝通區》的 Apps Script 編輯器。', 'success');
+        showToast('📋 已複製完整 Apps Script 程式碼！請貼入《AI 辦公室溝通區》的 Apps Script 編輯器。', 'success');
       } catch (e) {
         showToast('複製失敗，請手動全選上方程式碼複製。', 'error');
       }
@@ -1838,16 +1869,40 @@ function jsonResponse(obj) {
 
     function getStatusPillClass(status) {
       if (status === '待回覆') return 'bg-orange-100 text-orange-800 border border-orange-200';
+      if (status === '處理中') return 'bg-yellow-100 text-yellow-800 border border-yellow-200';
+      if (status === '已處理') return 'bg-violet-100 text-violet-800 border border-violet-200';
       if (status === '已回覆') return 'bg-sky-100 text-sky-800 border border-sky-200';
-      if (status === '已完成') return 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+      if (status === '完成') return 'bg-emerald-100 text-emerald-800 border border-emerald-200';
       return 'bg-stone-100 text-stone-700 border border-stone-200';
     }
 
     function getStatusSelectClass(status) {
       if (status === '待回覆') return 'bg-orange-50 text-orange-800 border-orange-300';
+      if (status === '處理中') return 'bg-yellow-50 text-yellow-800 border-yellow-300';
+      if (status === '已處理') return 'bg-violet-50 text-violet-800 border-violet-300';
       if (status === '已回覆') return 'bg-sky-50 text-sky-800 border-sky-300';
-      if (status === '已完成') return 'bg-emerald-50 text-emerald-800 border-emerald-300';
+      if (status === '完成') return 'bg-emerald-50 text-emerald-800 border-emerald-300';
       return 'bg-stone-100 text-stone-700 border-stone-300';
+    }
+
+    // 狀態下拉選單：只列試算表允許的六個值；舊資料若有其他值，保留顯示但標成「不在選單內」
+    function renderStatusOptions(current) {
+      let html = '';
+      if (current && !STATUS_OPTIONS.includes(current)) {
+        html += `<option value="${escapeHtml(current)}" selected disabled>⚠️ ${escapeHtml(current)}（不在選單內）</option>`;
+      } else if (!current) {
+        html += `<option value="" selected disabled>（未填）</option>`;
+      }
+      html += STATUS_OPTIONS.map(s =>
+        `<option value="${s}" ${s === current ? 'selected' : ''}>${STATUS_ICONS[s]} ${s}</option>`
+      ).join('');
+      return html;
+    }
+
+    function renderTargetLabel(target) {
+      if (!target) return '<span class="text-[#A39382]">（未填）</span>';
+      const icon = TARGET_ICONS[target] || '❔';
+      return `${icon} ${escapeHtml(target)}`;
     }
 
     function formatBasicMarkdown(text) {
