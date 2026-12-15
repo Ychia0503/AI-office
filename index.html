@@ -900,6 +900,16 @@ function officeJson_(obj) {
         customAvatars = {};
       }
 
+      // 私人連結：網址 # 後面帶 gas=/exec 網址時，自動存起來並連線（# 後面的內容不會傳到 GitHub）
+      try {
+        const hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+        const linkGas = (hashParams.get('gas') || '').trim();
+        if (/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(linkGas)) {
+          localStorage.setItem(KEYS.GAS_URL, linkGas);
+          localStorage.setItem(KEYS.CONN_MODE, 'gas');
+        }
+      } catch (e) { /* 連結格式不對就照原本的設定 */ }
+
       connMode = localStorage.getItem(KEYS.CONN_MODE) || 'offline';
       gasUrl = localStorage.getItem(KEYS.GAS_URL) || '';
       csvUrl = localStorage.getItem(KEYS.CSV_URL) || '';
