@@ -183,7 +183,7 @@
     <div id="offline-banner" class="bg-amber-50/95 border-t border-amber-200/80 px-4 py-2 text-center text-xs text-amber-950 font-medium">
       <span>💡 目前為離線預覽資料，點擊右上角</span>
       <button onclick="openConnectModal()" class="underline font-black text-sky-700 hover:text-sky-900 mx-1">「🔗 連線試算表即時同步」</button>
-      <span>即可即時讀取《AI 辦公室溝通區》並啟用「💬 室長對話室」！</span>
+      <span>即可即時讀取《AI 辦公室溝通區》並將室長派工單直接寫入白板！</span>
     </div>
   </header>
 
@@ -459,13 +459,21 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h2 class="text-sm sm:text-base font-black text-[#3E362E] truncate">室長｜Gemini 即時對焦室</h2>
-            <span id="chat-conn-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-600 border border-stone-200">未連線</span>
+            <span id="chat-conn-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-600 border border-stone-200">未設定金鑰</span>
           </div>
-          <p class="text-[11px] text-[#7D6E5D] truncate">透過 Apps Script 安全轉接（金鑰不進前端，討論後一鍵派工上白板）</p>
+          <p class="text-[11px] text-[#7D6E5D] truncate">直連 Gemini API 極速對焦・討論後一鍵寫入白板派工</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          onclick="toggleApiKeyPanel()"
+          title="設定或更換 Gemini API Key"
+          class="px-2.5 py-1.5 rounded-xl text-[11px] font-black text-amber-900 bg-amber-50 border border-amber-200 hover:bg-amber-100 transition"
+        >
+          🔑 API Key
+        </button>
         <a
           href="https://gemini.google.com/app"
           target="_blank"
@@ -492,12 +500,36 @@
       </div>
     </div>
 
-    <!-- Mode Warning Banner if GAS not connected -->
-    <div id="chat-offline-alert" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs text-amber-950 flex items-center justify-between gap-2 shrink-0">
-      <span>⚠️ 需先連線試算表，才能透過後端安全呼叫室長。</span>
-      <button onclick="closeGeminiChat(); openConnectModal();" class="shrink-0 px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-[11px]">
-        前往設定
-      </button>
+    <!-- Direct Gemini API Key Setup Panel (Bypasses GAS UrlFetchApp permission issues) -->
+    <div id="chat-apikey-panel" class="bg-sky-50/95 border-b border-sky-200 px-4 py-3 text-xs space-y-2 shrink-0">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-black text-sky-950">🔑 瀏覽器直連模式（免經 Apps Script 外部連線權限）</span>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="underline font-bold text-sky-700 hover:text-sky-900">取得 API Key ↗</a>
+      </div>
+      <div class="flex items-center gap-2">
+        <input
+          id="input-gemini-apikey"
+          type="password"
+          placeholder="貼上 Google AI Studio 的 GEMINI_API_KEY（AIza...）"
+          class="flex-1 rounded-xl border border-sky-300 bg-white px-3 py-1.5 text-xs font-mono text-[#3E362E] focus:outline-none focus:border-sky-500"
+        />
+        <button
+          type="button"
+          onclick="saveGeminiApiKey()"
+          class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs shrink-0 transition"
+        >
+          儲存啟用
+        </button>
+        <button
+          id="clear-apikey-btn"
+          type="button"
+          onclick="clearGeminiApiKey()"
+          class="hidden px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs shrink-0 transition"
+        >
+          清除
+        </button>
+      </div>
+      <p class="text-[11px] text-sky-800/90 leading-relaxed">金鑰僅儲存在這台裝置的瀏覽器 <code class="font-mono bg-white/80 px-1 rounded">localStorage</code>（不會寫入 GitHub），對話時自動讀取上方白板最新進度，確認派工單時透過試算表連線寫入白板。</p>
     </div>
 
     <!-- Quick Starter Prompts -->
@@ -566,7 +598,7 @@
             placeholder="https://script.google.com/macros/s/AKfycb.../exec"
             class="w-full rounded-2xl border-2 border-[#DFD2C2] bg-white px-4 py-2.5 text-xs font-mono focus:outline-none focus:border-sky-400"
           />
-          <p class="text-[11px] text-[#8C7B68]">連線後會每 30 秒同步訊息，也能在網頁上留言、改狀態和使用室長對話。網址只存在這台裝置的瀏覽器裡。</p>
+          <p class="text-[11px] text-[#8C7B68]">連線後會每 30 秒同步訊息，也能在網頁上留言、改狀態，並把室長對話室的派工單寫入白板。網址只存在這台裝置的瀏覽器裡。</p>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -580,238 +612,97 @@
 
         <!-- Backend code (only needed when setting up or updating the script) -->
         <details class="rounded-2xl border border-[#E5D9CA] bg-[#FAF6F0]">
-          <summary class="cursor-pointer px-4 py-3 text-xs font-black text-amber-900">🧩 後端程式碼（第一次設定或程式更新時才需要）</summary>
+          <summary class="cursor-pointer px-4 py-3 text-xs font-black text-amber-900">🧩 後端程式碼（第一次設定試算表讀寫時才需要）</summary>
           <div class="px-4 pb-4 space-y-3">
             <ol class="text-xs text-[#5C4E3E] space-y-1 list-decimal pl-4 leading-relaxed">
-              <li>複製下方程式碼，貼到試算表的 Apps Script 專案（例如 <code class="font-mono">Office連接</code>）取代全部內容並儲存。</li>
-              <li>「專案設定 ＞ 指令碼屬性」要有 <code class="font-mono">GEMINI_API_KEY</code>（室長對話用）。</li>
-              <li>「部署 ＞ 管理部署作業 ＞ 編輯 ＞ 版本選<b>新版本</b> ＞ 部署」，<code class="font-mono">/exec</code> 網址不會變。</li>
+              <li>此程式碼僅需 <code class="font-mono">SpreadsheetApp</code> 試算表權限，不需外部連線權限即可支援網頁讀寫與派工。</li>
+              <li>貼到 <code class="font-mono">Office連接</code> 專案儲存後，「部署 ＞ 管理部署作業 ＞ 編輯 ＞ 版本選<b>新版本</b> ＞ 部署」。</li>
             </ol>
             <button onclick="copyGasCode()" class="px-4 py-2 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black shadow-xs transition">
-              📋 複製程式碼
+              📋 複製試算表後端程式碼
             </button>
-            <textarea id="gas-code-box" readonly rows="14" class="w-full rounded-2xl border border-stone-700 bg-stone-900 text-emerald-300 p-3.5 text-xs font-mono leading-relaxed focus:outline-none">/**
- * 🐱 AI 助理辦公室｜《AI 辦公室溝通區》中控台後端（支援六欄讀寫 + 室長 Gemini 對話轉接）
- * 安裝位置：打開綁定《AI 辦公室溝通區》的網頁應用程式專案（例如 Office連接）貼上儲存。
- * 設定步驟：
- * 1. 左側「專案設定（齒輪）」→「指令碼屬性」→ 新增 GEMINI_API_KEY（從 Google AI Studio 取得）。
- * 2. 右上角「部署」→「管理部署作業」→ 點鉛筆編輯 → 版本選「新版本」→ 點「部署」（/exec 網址不會變）。
- *    （若是第一次部署：選「新增部署作業」→ 類型「網頁應用程式」→ 執行身分「我」、誰可以存取「所有人」）。
- */
+            <textarea id="gas-code-box" readonly rows="12" class="w-full rounded-2xl border border-stone-700 bg-stone-900 text-emerald-300 p-3.5 text-xs font-mono leading-relaxed focus:outline-none">const OFFICE_SPREADSHEET_ID = '1xRGOqkM1nR6cSl9ft78i2KwEB8WAYoXmCa5DQMz5P5U';
 const OFFICE_SHEET_NAME = '訊息';
 const OFFICE_STATUSES = ['待回覆', '處理中', '已處理', '已回覆', '完成', '僅供參考'];
 const OFFICE_TARGETS = ['Claude', 'Muse', 'Gemini', '黃韋嘉', '全部'];
 const OFFICE_SENDERS = ['黃韋嘉', 'Gemini', 'Claude', 'Muse'];
-const OFFICE_GEMINI_MODEL = 'gemini-2.5-flash';
 
-/** 讀取「訊息」分頁所有列（A:F）供網頁顯示 */
-function doGet(e) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(OFFICE_SHEET_NAME);
-  if (!sheet) {
-    return officeJson_({ ok: false, error: '找不到名為「訊息」的工作表分頁' });
-  }
-  const lastRow = sheet.getLastRow();
-  if (lastRow < 2) return officeJson_({ ok: true, rows: [] });
-
-  const values = sheet.getRange(2, 1, lastRow - 1, 6).getValues();
-  const tz = Session.getScriptTimeZone() || 'Asia/Taipei';
-  const rows = [];
-
-  for (let i = 0; i < values.length; i++) {
-    const r = values[i];
-    if (r.every(function (c) { return String(c).trim() === ''; })) continue;
-    const rawTime = r[0] instanceof Date
-      ? Utilities.formatDate(r[0], tz, 'yyyy-MM-dd HH:mm')
-      : String(r[0] || '').trim();
-
-    rows.push({
-      rowIndex: i + 2,
-      time: rawTime,
-      sender: String(r[1] || '').trim(),
-      topic: String(r[2] || '').trim(),
-      content: String(r[3] || '').trim(),
-      status: String(r[4] || '').trim(),
-      target: String(r[5] || '').trim()
-    });
-  }
-  return officeJson_({ ok: true, rows: rows });
+function getOfficeSheet_() {
+  let ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) ss = SpreadsheetApp.openById(OFFICE_SPREADSHEET_ID);
+  return ss.getSheetByName(OFFICE_SHEET_NAME);
 }
 
-/** 接收網頁端操作：追加新訊息（append）、更新狀態（updateStatus）、室長即時對話（chatGemini） */
-function doPost(e) {
-  const payload = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-
-  // 1. 室長（Gemini）即時對話轉接（不需長時間佔用 ScriptLock）
-  if (payload.action === 'chatGemini') {
-    return handleChatGemini_(payload);
+function doGet(e) {
+  try {
+    const sheet = getOfficeSheet_();
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) return officeJson_({ ok: true, rows: [] });
+    const values = sheet.getRange(2, 1, lastRow - 1, 6).getValues();
+    const tz = Session.getScriptTimeZone() || 'Asia/Taipei';
+    const rows = [];
+    for (let i = 0; i < values.length; i++) {
+      const r = values[i];
+      if (r.every(function (c) { return String(c).trim() === ''; })) continue;
+      rows.push({
+        rowIndex: i + 2,
+        time: r[0] instanceof Date ? Utilities.formatDate(r[0], tz, 'yyyy-MM-dd HH:mm') : String(r[0] || '').trim(),
+        sender: String(r[1] || '').trim(),
+        topic: String(r[2] || '').trim(),
+        content: String(r[3] || '').trim(),
+        status: String(r[4] || '').trim(),
+        target: String(r[5] || '').trim()
+      });
+    }
+    return officeJson_({ ok: true, rows: rows });
+  } catch (err) {
+    return officeJson_({ ok: false, error: String(err && err.message || err) });
   }
+}
 
-  // 2. 寫入與狀態更新（使用 LockService 確保列號與狀態一致）
+function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(OFFICE_SHEET_NAME);
-    if (!sheet) return officeJson_({ ok: false, error: '找不到「訊息」分頁' });
-
+    const payload = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const sheet = getOfficeSheet_();
     if (payload.action === 'append') {
       const sender = String(payload.sender || '').trim();
       const status = String(payload.status || '待回覆').trim();
       const target = String(payload.target || '').trim();
       const topic = String(payload.topic || '').trim();
       const content = String(payload.content || '').trim();
-
-      if (OFFICE_SENDERS.indexOf(sender) === -1) return officeJson_({ ok: false, error: '來自欄的值不在允許清單內' });
-      if (OFFICE_STATUSES.indexOf(status) === -1) return officeJson_({ ok: false, error: '狀態不在下拉選單內' });
-      if (OFFICE_TARGETS.indexOf(target) === -1) return officeJson_({ ok: false, error: '目標對象不在下拉選單內' });
-      if (!topic || !content) return officeJson_({ ok: false, error: '主題和內容都要填' });
-
+      if (OFFICE_SENDERS.indexOf(sender) === -1 || OFFICE_STATUSES.indexOf(status) === -1 || OFFICE_TARGETS.indexOf(target) === -1 || !topic || !content) {
+        return officeJson_({ ok: false, error: '欄位值不符規範' });
+      }
       const nowStr = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd HH:mm');
       sheet.appendRow([nowStr, sender, topic, content, status, target]);
-
       const originalNewStatus = String(payload.originalNewStatus || '').trim();
-      if (payload.replyToRowIndex && originalNewStatus) {
+      if (payload.replyToRowIndex && originalNewStatus && OFFICE_STATUSES.indexOf(originalNewStatus) !== -1) {
         const targetRow = Number(payload.replyToRowIndex);
-        if (OFFICE_STATUSES.indexOf(originalNewStatus) !== -1 && targetRow >= 2 && targetRow <= sheet.getLastRow()) {
-          sheet.getRange(targetRow, 5).setValue(originalNewStatus);
-        }
+        if (targetRow >= 2 && targetRow <= sheet.getLastRow()) sheet.getRange(targetRow, 5).setValue(originalNewStatus);
       }
       return officeJson_({ ok: true, action: 'append' });
     }
-
     if (payload.action === 'updateStatus') {
       const targetRow = Number(payload.rowIndex);
       const status = String(payload.status || '').trim();
-      if (OFFICE_STATUSES.indexOf(status) === -1) return officeJson_({ ok: false, error: '狀態不在下拉選單內' });
-      if (targetRow >= 2 && targetRow <= sheet.getLastRow()) {
+      if (OFFICE_STATUSES.indexOf(status) !== -1 && targetRow >= 2 && targetRow <= sheet.getLastRow()) {
         sheet.getRange(targetRow, 5).setValue(status);
         return officeJson_({ ok: true, action: 'updateStatus', rowIndex: targetRow });
       }
-      return officeJson_({ ok: false, error: '無效的列號' });
+      return officeJson_({ ok: false, error: '無效的列號或狀態' });
     }
-
     return officeJson_({ ok: false, error: '未知的操作類型' });
   } catch (err) {
-    return officeJson_({ ok: false, error: String(err) });
+    return officeJson_({ ok: false, error: String(err && err.message || err) });
   } finally {
     lock.releaseLock();
   }
 }
 
-/** 呼叫 Gemini API 進行室長即時討論，並回傳建議的派工卡片（由使用者在網頁確認後才寫入白板） */
-function handleChatGemini_(payload) {
-  try {
-    const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
-    if (!apiKey) {
-      return officeJson_({ ok: false, error: '後端尚未設定 GEMINI_API_KEY（請至 Apps Script 專案設定 ＞ 指令碼屬性新增）' });
-    }
-
-    const userMsg = String(payload.message || '').trim();
-    if (!userMsg) return officeJson_({ ok: false, error: '請輸入對話內容' });
-
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(OFFICE_SHEET_NAME);
-    let contextLines = '（目前無白板資料）';
-    if (sheet && sheet.getLastRow() >= 2) {
-      const last = sheet.getLastRow();
-      const startRow = Math.max(2, last - 9);
-      const recentValues = sheet.getRange(startRow, 1, last - startRow + 1, 6).getDisplayValues();
-      contextLines = recentValues.map(function (r, idx) {
-        return '第' + (startRow + idx) + '列 [' + r[0] + '] ' + r[1] + ' -> ' + (r[5] || '無') + '（' + r[4] + '）｜' + r[2] + '：' + String(r[3]).slice(0, 300);
-      }).join('\n');
-    }
-
-    const history = Array.isArray(payload.history) ? payload.history.slice(-6) : [];
-    const historyText = history.map(function (h) {
-      return (h.role === 'user' ? '黃韋嘉' : '室長Gemini') + '：' + String(h.text || '').slice(0, 500);
-    }).join('\n');
-
-    const prompt = [
-      '你是「AI 助理辦公室」的室長（Gemini），正在中控台網頁的即時對話室與老闆黃韋嘉討論。',
-      '辦公室成員與專屬 Google Drive 資料夾（位於「AI小助理辦公室」底下）：',
-      '- 室長（Gemini）：決策討論、任務拆解、進度把關｜資料夾：AI小助理辦公室 / 室長-Gemini',
-      '- 計算師（Claude）：數據統計、CAD/工程數量計算、程式與腳本｜資料夾：AI小助理辦公室 / 計算-Claude',
-      '- 行政助理（Muse）：工地管理系統申請、吊卡需求監測、正式文書與報表整理｜資料夾：AI小助理辦公室 / 行政-Muse',
-      '',
-      '對話與派工規範：',
-      '1. 語氣務實精準、條理清晰，直接針對黃韋嘉的問題提供具體建議或總結白板狀況。',
-      '2. 若黃韋嘉要求派工、或你建議交辦任務給 Claude 或 Muse，請放入 dispatches 陣列，網頁端會產生預覽派工卡片讓黃韋嘉一鍵確認寫入白板。',
-      '3. dispatches 中每個物件的 target 只能填 "Claude" 或 "Muse"（嚴禁填 "全部"）；若兩邊都要交辦，請拆成兩筆物件。每次最多 4 筆。',
-      '4. 若只是純討論、查進度、尚未需要派工，dispatches 請回傳空陣列 []。',
-      '',
-      '請嚴格輸出純 JSON 物件，格式如下：',
-      '{',
-      '  "reply": "給黃韋嘉的回覆內容（支援換行與重點條列）",',
-      '  "dispatches": [',
-      '    { "target": "Claude", "subject": "交派任務：...", "content": "給 Claude 的具體指示" }',
-      '  ]',
-      '}',
-      '',
-      '【目前《AI 辦公室溝通區》最新紀錄】',
-      contextLines,
-      '',
-      historyText ? ('【本次對話前文】\n' + historyText + '\n') : '',
-      '【黃韋嘉最新訊息】',
-      userMsg
-    ].join('\n');
-
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + OFFICE_GEMINI_MODEL + ':generateContent?key=' + encodeURIComponent(apiKey);
-    const res = UrlFetchApp.fetch(url, {
-      method: 'post',
-      contentType: 'application/json',
-      payload: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          thinkingConfig: { thinkingBudget: 0 }
-        }
-      }),
-      muteHttpExceptions: true
-    });
-
-    const code = res.getResponseCode();
-    const rawText = res.getContentText();
-    if (code < 200 || code >= 300) {
-      return officeJson_({ ok: false, error: 'Gemini API 回應錯誤（HTTP ' + code + '）' });
-    }
-
-    const json = JSON.parse(rawText);
-    const modelText = (json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text) || '';
-    if (!modelText) {
-      return officeJson_({ ok: false, error: 'Gemini 未回傳內容' });
-    }
-
-    let parsed;
-    try {
-      parsed = JSON.parse(modelText.replace(/^```json\s*|\s*```$/g, '').trim());
-    } catch (e) {
-      parsed = { reply: modelText.trim(), dispatches: [] };
-    }
-
-    const validTargets = ['Claude', 'Muse'];
-    const dispatches = Array.isArray(parsed.dispatches)
-      ? parsed.dispatches.slice(0, 4).filter(function (d) {
-          return d && validTargets.indexOf(String(d.target || '').trim()) !== -1 && String(d.subject || '').trim() && String(d.content || '').trim();
-        }).map(function (d) {
-          return {
-            target: String(d.target).trim(),
-            subject: String(d.subject).trim(),
-            content: String(d.content).trim()
-          };
-        })
-      : [];
-
-    return officeJson_({
-      ok: true,
-      reply: String(parsed.reply || '').trim(),
-      dispatches: dispatches
-    });
-  } catch (err) {
-    return officeJson_({ ok: false, error: String(err) });
-  }
-}
-
 function officeJson_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }</textarea>
           </div>
         </details>
@@ -917,8 +808,11 @@ function officeJson_(obj) {
       AVATARS: 'muse_claude_comm_avatars_v1',
       CONN_MODE: 'muse_claude_comm_mode_v1', // 'offline' | 'gas'
       GAS_URL: 'muse_claude_comm_gas_url_v1',
-      GEMINI_CHAT: 'ai_office_gemini_chat_v1'
+      GEMINI_CHAT: 'ai_office_gemini_chat_v1',
+      GEMINI_API_KEY: 'ai_office_gemini_api_key_v1'
     };
+
+    const GEMINI_DIRECT_MODEL = 'gemini-2.5-flash';
 
     const DEFAULT_CAT_SVGS = {
       // 室長 Gemini：英短藍貓（戴晴空藍領結）
@@ -944,7 +838,6 @@ function officeJson_(obj) {
           <line x1="25" y1="53" x2="36" y2="52" stroke="#3E362E" stroke-width="2" stroke-linecap="round"/>
           <line x1="95" y1="47" x2="84" y2="49" stroke="#3E362E" stroke-width="2" stroke-linecap="round"/>
           <line x1="95" y1="53" x2="84" y2="52" stroke="#3E362E" stroke-width="2" stroke-linecap="round"/>
-          <!-- Sky Blue Bowtie -->
           <polygon points="60,63 49,58 49,68" fill="#0284C7" stroke="#3E362E" stroke-width="2" stroke-linejoin="round"/>
           <polygon points="60,63 71,58 71,68" fill="#0284C7" stroke="#3E362E" stroke-width="2" stroke-linejoin="round"/>
           <circle cx="60" cy="63" r="3" fill="#38BDF8" stroke="#3E362E" stroke-width="1.8"/>
@@ -990,7 +883,6 @@ function officeJson_(obj) {
           <path d="M87 46 L91 22 L71 35 Z" fill="#5C4E3E" stroke="#3E362E" stroke-width="2.6" stroke-linejoin="round"/>
           <path d="M32 88 C30 72, 36 62, 43 58 C35 53, 33 43, 37 36 C44 29, 76 29, 83 36 C87 43, 85 53, 77 58 C84 62, 90 72, 88 88 Z" fill="#FFFDF9" stroke="#3E362E" stroke-width="2.6" stroke-linejoin="round"/>
           <path d="M68 32 C76 32, 83 37, 83 44 C78 46, 71 42, 68 32 Z" fill="#5C4E3E"/>
-          <!-- Sakura Pink Bow -->
           <path d="M35 33 L27 28 L29 37 Z" fill="#F472B6" stroke="#3E362E" stroke-width="2" stroke-linejoin="round"/>
           <path d="M35 33 L43 29 L40 38 Z" fill="#F472B6" stroke="#3E362E" stroke-width="2" stroke-linejoin="round"/>
           <circle cx="35" cy="33.5" r="2.5" fill="#FBCFE8" stroke="#3E362E" stroke-width="1.8"/>
@@ -1015,7 +907,6 @@ function officeJson_(obj) {
       `
     };
 
-    // Realistic Sample Messages matching 《AI 辦公室溝通區》"訊息" tab
     const DEMO_MESSAGES = [
       {
         rowIndex: 2,
@@ -1067,6 +958,8 @@ function officeJson_(obj) {
     let customAvatars = {};
     let connMode = 'offline'; // 'offline' | 'gas'
     let gasUrl = '';
+    let geminiApiKey = '';
+    let apiKeyPanelManualOpen = null;
     let currentView = 'timeline';
     let sortNewestFirst = true;
     let senderFilter = 'ALL';
@@ -1095,7 +988,7 @@ function officeJson_(obj) {
         customAvatars = {};
       }
 
-      // 私人連結：網址 # 後面帶 gas=/exec 網址時，自動存起來並連線（# 後面的內容不會傳到 GitHub）
+      // 私人連結：網址 # 後面帶 gas=/exec 與 key=AIza... 時自動存入 localStorage（# 後面的內容不會傳到 GitHub）
       try {
         const hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
         const linkGas = (hashParams.get('gas') || '').trim();
@@ -1103,12 +996,21 @@ function officeJson_(obj) {
           localStorage.setItem(KEYS.GAS_URL, linkGas);
           localStorage.setItem(KEYS.CONN_MODE, 'gas');
         }
+        const linkKey = (hashParams.get('key') || '').trim();
+        if (linkKey.startsWith('AIza')) {
+          localStorage.setItem(KEYS.GEMINI_API_KEY, linkKey);
+        }
       } catch (e) {}
 
       gasUrl = localStorage.getItem(KEYS.GAS_URL) || '';
       connMode = localStorage.getItem(KEYS.CONN_MODE) === 'gas' && gasUrl ? 'gas' : 'offline';
+      geminiApiKey = (localStorage.getItem(KEYS.GEMINI_API_KEY) || '').trim();
 
       document.getElementById('input-gas-url').value = gasUrl;
+      const keyInput = document.getElementById('input-gemini-apikey');
+      if (keyInput && geminiApiKey) {
+        keyInput.value = geminiApiKey;
+      }
 
       try {
         const savedMsgs = JSON.parse(localStorage.getItem(KEYS.MESSAGES) || 'null');
@@ -1140,7 +1042,7 @@ function officeJson_(obj) {
           id: 'welcome-1',
           role: 'assistant',
           time: formatTaipeiNow(),
-          text: '韋嘉你好，我是室長 Gemini！🐱\n你可以直接在這裡跟我討論做法、請我幫你總結白板進度，或是直接說「幫我交辦 Claude 算...、Muse 整理...」，我會先幫你擬好派工卡片，你點確認就會直接寫進《AI 辦公室溝通區》並觸發他們的門鈴。',
+          text: '韋嘉你好，我是室長 Gemini！🐱\n只要在上方輸入一次你的 Gemini API Key（僅存於本機瀏覽器），即可直連室長極速對話，免受 Apps Script 外部連線權限限制。\n討論好任務後，點一顆按鈕就能把派工單寫進《AI 辦公室溝通區》叫醒 Claude 與 Muse！',
           dispatches: []
         }
       ];
@@ -1159,7 +1061,7 @@ function officeJson_(obj) {
     }
 
     // ==========================================
-    // 4. Google Sheet Sync (Apps Script Web App)
+    // 4. Google Sheet Sync & API Key Management
     // ==========================================
     function updateConnectionUI() {
       const badge = document.getElementById('conn-badge');
@@ -1167,7 +1069,8 @@ function officeJson_(obj) {
       const writeInd = document.getElementById('write-mode-indicator');
       const resetDemoBtn = document.getElementById('reset-demo-btn');
       const chatPill = document.getElementById('chat-conn-pill');
-      const chatOfflineAlert = document.getElementById('chat-offline-alert');
+      const keyPanel = document.getElementById('chat-apikey-panel');
+      const clearKeyBtn = document.getElementById('clear-apikey-btn');
 
       if (connMode === 'gas' && gasUrl) {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
@@ -1176,10 +1079,6 @@ function officeJson_(obj) {
         writeInd.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200';
         writeInd.textContent = '⚡ 已連線 Apps Script：送出後直接寫入《AI 辦公室溝通區》';
         resetDemoBtn.classList.add('hidden');
-
-        chatPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
-        chatPill.textContent = '🟢 後端已連線';
-        chatOfflineAlert.classList.add('hidden');
       } else {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-stone-100 text-stone-600 border border-stone-200';
         badge.innerHTML = `<span>⚪</span><span>離線預覽</span>`;
@@ -1187,11 +1086,70 @@ function officeJson_(obj) {
         writeInd.className = 'text-xs font-bold px-3 py-1 rounded-full bg-stone-100 text-stone-600 border border-stone-200';
         writeInd.textContent = '📝 本地預覽模式（尚未連線真實試算表）';
         resetDemoBtn.classList.remove('hidden');
-
-        chatPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-600 border border-stone-200';
-        chatPill.textContent = '未連線後端';
-        chatOfflineAlert.classList.remove('hidden');
       }
+
+      if (geminiApiKey) {
+        chatPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+        chatPill.textContent = '⚡ 直連已就緒';
+        if (clearKeyBtn) clearKeyBtn.classList.remove('hidden');
+        if (keyPanel && apiKeyPanelManualOpen === null) {
+          keyPanel.classList.add('hidden');
+        }
+      } else if (connMode === 'gas' && gasUrl) {
+        chatPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200';
+        chatPill.textContent = '請填 API Key';
+        if (clearKeyBtn) clearKeyBtn.classList.add('hidden');
+        if (keyPanel && apiKeyPanelManualOpen === null) {
+          keyPanel.classList.remove('hidden');
+        }
+      } else {
+        chatPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-600 border border-stone-200';
+        chatPill.textContent = '未設定金鑰';
+        if (clearKeyBtn) clearKeyBtn.classList.add('hidden');
+        if (keyPanel && apiKeyPanelManualOpen === null) {
+          keyPanel.classList.remove('hidden');
+        }
+      }
+    }
+
+    function toggleApiKeyPanel(forceState) {
+      const panel = document.getElementById('chat-apikey-panel');
+      if (!panel) return;
+      const nextOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      apiKeyPanelManualOpen = nextOpen;
+      panel.classList.toggle('hidden', !nextOpen);
+      if (nextOpen) {
+        setTimeout(() => document.getElementById('input-gemini-apikey')?.focus(), 80);
+      }
+    }
+
+    function saveGeminiApiKey() {
+      const input = document.getElementById('input-gemini-apikey');
+      const val = (input?.value || '').trim();
+      if (!val) {
+        showToast('請貼上 Google AI Studio 的 API Key（AIza...）', 'error');
+        return;
+      }
+      geminiApiKey = val;
+      try {
+        localStorage.setItem(KEYS.GEMINI_API_KEY, geminiApiKey);
+      } catch (e) {}
+      apiKeyPanelManualOpen = false;
+      document.getElementById('chat-apikey-panel')?.classList.add('hidden');
+      updateConnectionUI();
+      showToast('✅ 已儲存 Gemini API Key（僅存於本機瀏覽器），可直接與室長對話！', 'success');
+    }
+
+    function clearGeminiApiKey() {
+      geminiApiKey = '';
+      const input = document.getElementById('input-gemini-apikey');
+      if (input) input.value = '';
+      try {
+        localStorage.removeItem(KEYS.GEMINI_API_KEY);
+      } catch (e) {}
+      apiKeyPanelManualOpen = true;
+      updateConnectionUI();
+      showToast('已清除本機儲存的 Gemini API Key', 'info');
     }
 
     async function syncFromSheet(isManual = false) {
@@ -1288,6 +1246,7 @@ function officeJson_(obj) {
     function openGeminiChat() {
       document.getElementById('gemini-chat-backdrop').classList.remove('hidden');
       document.getElementById('gemini-chat-drawer').classList.remove('translate-x-full');
+      updateConnectionUI();
       renderGeminiChat();
       setTimeout(() => {
         const input = document.getElementById('chat-input');
@@ -1314,10 +1273,115 @@ function officeJson_(obj) {
     }
 
     function handleChatInputKeydown(e) {
-      if (e.key === 'Enter' && !e.shiftKey) {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
         handleSendGeminiChat(e);
       }
+    }
+
+    function buildDirectorPrompt(userMsg, historyPayload) {
+      const recentRows = messages.slice(-10);
+      const contextLines = recentRows.length > 0
+        ? recentRows.map(r =>
+            `#${r.rowIndex} [${r.time}] ${r.sender} -> ${r.target || '無'}（${r.status}）｜${r.topic}：${String(r.content || '').slice(0, 260)}`
+          ).join('\n')
+        : '（目前白板無紀錄）';
+
+      const historyText = historyPayload.length > 0
+        ? historyPayload.map(h => `${h.role === 'user' ? '黃韋嘉' : '室長Gemini'}：${String(h.text || '').slice(0, 400)}`).join('\n')
+        : '（本輪為新對話開始）';
+
+      return [
+        '你是「AI 助理辦公室」的室長（Gemini），正在中控台網頁的即時對話室與老闆「黃韋嘉」討論。',
+        '辦公室成員與專屬 Google Drive 資料夾（位於「AI小助理辦公室」底下）：',
+        '- 室長（Gemini）：需求拆解、做法規劃、跨角色協調｜資料夾：AI小助理辦公室 / 室長-Gemini',
+        '- 計算師（Claude）：數據統計、CAD/工程數量計算、程式與腳本｜資料夾：AI小助理辦公室 / 計算-Claude',
+        '- 行政助理（Muse）：工地管理系統申請、吊卡需求監測、正式文書與報表整理｜資料夾：AI小助理辦公室 / 行政-Muse',
+        '',
+        '對話與派工規範：',
+        '1. 語氣務實精準、條理清晰，直接針對黃韋嘉的問題提供具體建議或總結白板狀況。',
+        '2. 若黃韋嘉要求交派任務給 Claude 或 Muse，或你建議交辦任務給他們，請放入 dispatches 陣列，網頁端會產生預覽派工卡片讓黃韋嘉一鍵確認寫入白板。',
+        '3. dispatches 中每個物件的 target 只能填 "Claude" 或 "Muse"（嚴禁填 "全部"）；若兩邊都要交辦，請拆成兩筆物件。每次最多 4 筆。',
+        '4. 不可逆動作（對外送單、寄信、刪除檔案）一律須先向黃韋嘉確認。',
+        '5. 若只是純討論、查進度、尚未需要派工，dispatches 請回傳空陣列 []。',
+        '',
+        '請嚴格輸出純 JSON 物件，格式如下：',
+        '{',
+        '  "reply": "給黃韋嘉的回覆內容（繁體中文，支援換行與重點條列）",',
+        '  "dispatches": [',
+        '    { "target": "Claude", "subject": "交派任務：...", "content": "給 Claude 的具體指示" }',
+        '  ]',
+        '}',
+        '',
+        '【目前《AI 辦公室溝通區》最新白板狀態】',
+        contextLines,
+        '',
+        '【本次對話前文】',
+        historyText,
+        '',
+        '【黃韋嘉最新訊息】',
+        userMsg
+      ].join('\n');
+    }
+
+    async function callGeminiDirectBrowser(userMsg, historyPayload) {
+      const prompt = buildDirectorPrompt(userMsg, historyPayload);
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_DIRECT_MODEL)}:generateContent`;
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': geminiApiKey
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            thinkingConfig: { thinkingBudget: 0 }
+          }
+        })
+      });
+
+      const rawText = await res.text();
+      if (!res.ok) {
+        let errMsg = `HTTP ${res.status}`;
+        try {
+          const errJson = JSON.parse(rawText);
+          errMsg = errJson?.error?.message || errMsg;
+        } catch (e) {}
+        throw new Error(errMsg);
+      }
+
+      const json = JSON.parse(rawText);
+      const modelText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!modelText) {
+        throw new Error('Gemini 未回傳有效內容');
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(String(modelText).trim().replace(/^```json\s*|\s*```$/g, ''));
+      } catch (e) {
+        parsed = { reply: String(modelText).trim(), dispatches: [] };
+      }
+
+      const validTargets = ['Claude', 'Muse'];
+      const dispatches = Array.isArray(parsed.dispatches)
+        ? parsed.dispatches.slice(0, 4).filter(d =>
+            d && validTargets.includes(String(d.target || '').trim()) &&
+            String(d.subject || '').trim() && String(d.content || '').trim()
+          ).map(d => ({
+            target: String(d.target).trim(),
+            subject: String(d.subject).trim(),
+            content: String(d.content).trim()
+          }))
+        : [];
+
+      return {
+        reply: String(parsed.reply || parsed.text || '收到！').trim(),
+        dispatches
+      };
     }
 
     async function handleSendGeminiChat(e) {
@@ -1328,8 +1392,9 @@ function officeJson_(obj) {
       const text = input.value.trim();
       if (!text) return;
 
-      if (connMode !== 'gas' || !gasUrl) {
-        showToast('請先連線試算表，才能呼叫室長！', 'error');
+      if (!geminiApiKey && (connMode !== 'gas' || !gasUrl)) {
+        toggleApiKeyPanel(true);
+        showToast('請先貼上 Gemini API Key（或連線試算表後端）即可開始對話！', 'error');
         return;
       }
 
@@ -1355,44 +1420,60 @@ function officeJson_(obj) {
           .slice(-6)
           .map(m => ({ role: m.role, text: m.text }));
 
-        const res = await fetch(gasUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'chatGemini',
-            message: text,
-            history: historyPayload
-          })
-        });
-        const data = await res.json();
-        if (!data.ok) {
-          throw new Error(data.error || '室長後端回應失敗');
+        let result;
+        if (geminiApiKey) {
+          // 優先使用瀏覽器直連 Gemini API（不受 Apps Script UrlFetchApp 權限限制）
+          result = await callGeminiDirectBrowser(text, historyPayload);
+        } else {
+          // 備援：透過 Apps Script 後端轉接
+          const res = await fetch(gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'chatGemini',
+              message: text,
+              history: historyPayload
+            })
+          });
+          const data = await res.json();
+          if (!data.ok) {
+            throw new Error(data.error || '室長後端回應失敗');
+          }
+          result = {
+            reply: data.reply || '已收到你的訊息。',
+            dispatches: Array.isArray(data.dispatches) ? data.dispatches : []
+          };
         }
 
-        const dispatches = Array.isArray(data.dispatches)
-          ? data.dispatches.map((d, i) => ({
-              id: 'disp-' + Date.now() + '-' + i,
-              target: d.target,
-              subject: d.subject,
-              content: d.content,
-              sent: false
-            }))
-          : [];
+        const dispatches = result.dispatches.map((d, i) => ({
+          id: 'disp-' + Date.now() + '-' + i,
+          target: d.target,
+          subject: d.subject,
+          content: d.content,
+          sent: false
+        }));
 
         chatMessages.push({
           id: 'a-' + Date.now(),
           role: 'assistant',
           time: formatTaipeiNow(),
-          text: data.reply || '已收到你的訊息。',
+          text: result.reply,
           dispatches
         });
         saveChatLocal();
       } catch (err) {
+        const isGasPermErr = String(err.message || '').includes('UrlFetchApp');
+        if (isGasPermErr) {
+          toggleApiKeyPanel(true);
+        }
+        const extraHint = isGasPermErr
+          ? '\n\n💡 解法：請直接在上方「🔑 瀏覽器直連模式」貼入你的 GEMINI_API_KEY 並按「儲存啟用」，即可繞過 Apps Script 外部連線權限限制！'
+          : '';
         chatMessages.push({
           id: 'err-' + Date.now(),
           role: 'assistant',
           time: formatTaipeiNow(),
-          text: `⚠️ 呼叫室長失敗：${err.message}\n\n（若你剛才還沒更新 Apps Script 後端，請點擊上方「🔗 連線試算表即時同步 ＞ 🧩 一鍵複製 Apps Script 後端程式碼」，覆蓋更新並重新部署「新版本」即可。）`,
+          text: `⚠️ 呼叫室長失敗：${err.message}${extraHint}`,
           dispatches: []
         });
         saveChatLocal();
@@ -1426,7 +1507,8 @@ function officeJson_(obj) {
       if (item.sent) return;
 
       if (connMode !== 'gas' || !gasUrl) {
-        showToast('請先連線試算表才能寫入', 'error');
+        showToast('請先點右上角「🔗 連線試算表即時同步」設定 /exec 網址才能寫入白板', 'error');
+        openConnectModal();
         return;
       }
 
@@ -1532,10 +1614,10 @@ function officeJson_(obj) {
                       d.sent
                         ? ''
                         : `<div class="flex justify-end">
-                             <button type="button" onclick="confirmDispatchSingle('${m.id}', ${idx})" class="px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-black transition">
-                               📤 確認寫入白板並按門鈴
-                             </button>
-                           </div>`
+                            <button type="button" onclick="confirmDispatchSingle('${m.id}', ${idx})" class="px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-black transition">
+                              📤 確認寫入白板並按門鈴
+                            </button>
+                          </div>`
                     }
                   </div>
                 `;
@@ -1843,8 +1925,8 @@ function officeJson_(obj) {
           badgeHtml: claudeStats.isRecent
             ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-orange-100 text-orange-800 border border-orange-300">🔥 剛更新動態</span>`
             : claudeStats.waitingForMe > 0
-            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300">⏳ 等待處理中 (${claudeStats.waitingForMe})</span>`
-            : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-stone-100 text-stone-600 border border-stone-200">💤 目前無待處理</span>`,
+              ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300">⏳ 等待處理中 (${claudeStats.waitingForMe})</span>`
+              : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-stone-100 text-stone-600 border border-stone-200">💤 目前無待處理</span>`,
           channelLabel: '最後發言時間',
           channelValue: claudeStats.latest ? claudeStats.latest.time : '尚無發言紀錄',
           isActive: claudeStats.isRecent,
@@ -1875,8 +1957,8 @@ function officeJson_(obj) {
           badgeHtml: museStats.isRecent
             ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-pink-100 text-pink-800 border border-pink-300">🔥 剛更新動態</span>`
             : museStats.waitingForMe > 0
-            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300">⏳ 等待處理中 (${museStats.waitingForMe})</span>`
-            : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-stone-100 text-stone-600 border border-stone-200">💤 目前無待處理</span>`,
+              ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300">⏳ 等待處理中 (${museStats.waitingForMe})</span>`
+              : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-stone-100 text-stone-600 border border-stone-200">💤 目前無待處理</span>`,
           channelLabel: '最後發言時間',
           channelValue: museStats.latest ? museStats.latest.time : '尚無發言紀錄',
           isActive: museStats.isRecent,
@@ -2181,7 +2263,7 @@ function officeJson_(obj) {
       box.setSelectionRange(0, 99999);
       try {
         document.execCommand('copy');
-        showToast('📋 已複製後端程式碼！貼上後記得部署新版本。', 'success');
+        showToast('📋 已複製試算表後端程式碼！', 'success');
       } catch (e) {
         showToast('複製失敗，請手動全選上方程式碼複製。', 'error');
       }
@@ -2379,7 +2461,7 @@ function officeJson_(obj) {
 
       setTimeout(() => {
         toast.classList.add('translate-y-2', 'opacity-0');
-        setTimeout(() => toast.remove(), 300);
+        setTimeout(() => toast.remove(), 320);
       }, 3600);
     }
 
