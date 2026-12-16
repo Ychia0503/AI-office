@@ -96,6 +96,29 @@
     .typing-dot:nth-child(1) { animation: dotPulse 1.2s infinite 0s; }
     .typing-dot:nth-child(2) { animation: dotPulse 1.2s infinite 0.2s; }
     .typing-dot:nth-child(3) { animation: dotPulse 1.2s infinite 0.4s; }
+
+    /* ===== [擴充] 工作目標便利貼 ＋ 音樂點歌 ===== */
+    .sticky-note {
+      position: relative;
+      border-radius: 4px 4px 18px 4px;
+      box-shadow: 0 6px 14px -6px rgba(100, 82, 64, 0.35);
+      transition: transform .15s ease;
+    }
+    .sticky-note:nth-child(3n+1) { transform: rotate(-1.2deg); }
+    .sticky-note:nth-child(3n+2) { transform: rotate(0.8deg); }
+    .sticky-note:nth-child(3n)   { transform: rotate(-0.4deg); }
+    .sticky-note:hover { transform: rotate(0deg) translateY(-2px); }
+    .sticky-note::before {
+      content: '';
+      position: absolute; top: -7px; left: 50%;
+      width: 44px; height: 14px; margin-left: -22px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(180, 165, 145, 0.35);
+      border-radius: 2px;
+    }
+    .sticky-done .sticky-text { text-decoration: line-through; opacity: .55; }
+    .yt-frame-wrap { position: relative; width: 100%; padding-top: 56.25%; background: #2E2924; border-radius: 16px; overflow: hidden; }
+    .yt-frame-wrap > div, .yt-frame-wrap > iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-amber-100 selection:text-amber-950">
@@ -204,6 +227,89 @@
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="desks-container">
         <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- 2.5 [擴充] 工作目標便利貼 ＋ 音樂點歌 -->
+    <section aria-label="工作目標與音樂" class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+
+      <!-- (1) 工作目標便利貼 -->
+      <div class="lg:col-span-3 bg-white rounded-3xl border-2 border-[#E6DACB] soft-card overflow-hidden">
+        <div class="px-5 py-3.5 bg-gradient-to-r from-yellow-50 via-[#FFFDF9] to-amber-50 border-b border-[#EFE6DA] flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-2xl bg-yellow-400 text-white flex items-center justify-center text-sm">📌</span>
+            <div>
+              <h2 class="text-sm sm:text-base font-black text-[#3E362E]">工作目標便利貼</h2>
+              <p class="text-xs text-[#7D6E5D]">自己的目標存在這台電腦；「白板待辦」自動從溝通區的待回覆／處理中列帶入</p>
+            </div>
+          </div>
+          <div class="inline-flex p-1 rounded-2xl bg-[#EDE3D5]/80 border border-[#DFD2C2] text-xs font-bold">
+            <button type="button" id="goal-tab-mine" onclick="switchGoalTab('mine')" class="px-3 py-1 rounded-xl">我的目標</button>
+            <button type="button" id="goal-tab-board" onclick="switchGoalTab('board')" class="px-3 py-1 rounded-xl">白板待辦 <span id="goal-board-count" class="font-mono">0</span></button>
+          </div>
+        </div>
+
+        <div id="goal-pane-mine" class="p-5 space-y-4">
+          <form onsubmit="addGoal(event)" class="flex flex-col sm:flex-row gap-2">
+            <input id="goal-input" maxlength="120" placeholder="新增一個工作目標，例如：週五前完成 F25P3 數量表" class="flex-1 min-w-0 rounded-2xl border-2 border-[#E5D9CA] bg-[#FFFDF9] px-3.5 py-2 text-sm focus:outline-none focus:border-amber-400" />
+            <div class="flex gap-2">
+              <input id="goal-due" type="date" class="rounded-2xl border-2 border-[#E5D9CA] bg-[#FFFDF9] px-2 py-2 text-xs" title="期限（可不填）" />
+              <select id="goal-color" class="rounded-2xl border-2 border-[#E5D9CA] bg-[#FFFDF9] px-2 py-2 text-xs" title="顏色">
+                <option value="yellow">🟨</option><option value="pink">🟪</option><option value="blue">🟦</option><option value="green">🟩</option>
+              </select>
+              <button class="px-4 py-2 rounded-2xl text-sm font-black text-white bg-amber-500 hover:bg-amber-600 shrink-0">貼上</button>
+            </div>
+          </form>
+          <div class="flex items-center justify-between text-xs text-[#7D6E5D]">
+            <span id="goal-summary">尚無目標</span>
+            <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="goal-show-done" onchange="renderGoals()" /> 顯示已完成</label>
+          </div>
+          <div id="goal-list" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 pt-2"></div>
+        </div>
+
+        <div id="goal-pane-board" class="p-5 hidden">
+          <div id="goal-board-list" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 pt-2"></div>
+        </div>
+      </div>
+
+      <!-- (2) 音樂點歌 / 播放器 -->
+      <div class="lg:col-span-2 bg-white rounded-3xl border-2 border-[#E6DACB] soft-card overflow-hidden">
+        <div class="px-5 py-3.5 bg-gradient-to-r from-rose-50 via-[#FFFDF9] to-red-50 border-b border-[#EFE6DA] flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-2xl bg-red-500 text-white flex items-center justify-center text-sm">🎵</span>
+          <div>
+            <h2 class="text-sm sm:text-base font-black text-[#3E362E]">辦公室點歌台</h2>
+            <p class="text-xs text-[#7D6E5D]">貼上 YouTube／YouTube Music 歌曲或播放清單連結</p>
+          </div>
+        </div>
+        <div class="p-5 space-y-3">
+          <div class="yt-frame-wrap"><div id="yt-player"></div>
+            <div id="yt-empty" class="flex items-center justify-center text-center text-xs text-stone-300 px-6">🎧 還沒點歌<br>在下方貼上連結後按「加入」</div>
+          </div>
+          <div id="yt-now" class="text-xs font-bold text-[#5C4E3E] truncate">—</div>
+          <div class="flex gap-2">
+            <button type="button" onclick="ytPrev()" class="flex-1 py-1.5 rounded-xl border-2 border-[#E5D9CA] text-sm hover:bg-[#FAF5EE]" title="上一首">⏮</button>
+            <button type="button" onclick="ytToggle()" class="flex-1 py-1.5 rounded-xl border-2 border-[#E5D9CA] text-sm hover:bg-[#FAF5EE]" title="播放／暫停">⏯</button>
+            <button type="button" onclick="ytNext()" class="flex-1 py-1.5 rounded-xl border-2 border-[#E5D9CA] text-sm hover:bg-[#FAF5EE]" title="下一首">⏭</button>
+          </div>
+          <form onsubmit="ytAddFromInput(event)" class="space-y-2">
+            <input id="yt-url" placeholder="https://music.youtube.com/watch?v=…" class="w-full rounded-2xl border-2 border-[#E5D9CA] bg-[#FFFDF9] px-3.5 py-2 text-xs font-mono focus:outline-none focus:border-red-300" />
+            <div class="flex gap-2">
+              <input id="yt-title" maxlength="80" placeholder="歌名（可不填）" class="flex-1 min-w-0 rounded-2xl border-2 border-[#E5D9CA] bg-[#FFFDF9] px-3.5 py-2 text-xs" />
+              <button class="px-4 py-2 rounded-2xl text-xs font-black text-white bg-red-500 hover:bg-red-600 shrink-0">加入</button>
+            </div>
+          </form>
+          <form onsubmit="ytSearch(event)" class="flex gap-2">
+            <input id="yt-search" placeholder="找歌：輸入歌名或歌手" class="flex-1 min-w-0 rounded-2xl border-2 border-[#E5D9CA] bg-[#FFFDF9] px-3.5 py-2 text-xs" />
+            <button class="px-3 py-2 rounded-2xl text-xs font-bold text-red-700 bg-red-50 border-2 border-red-200 hover:bg-red-100 shrink-0">到 YT Music 搜尋 ↗</button>
+          </form>
+          <div>
+            <div class="flex items-center justify-between text-xs font-black text-[#5C4E3E] mb-1">
+              <span>待播清單 <span id="yt-queue-count" class="font-mono">0</span></span>
+              <button type="button" onclick="ytClearQueue()" class="text-[11px] font-bold text-stone-400 hover:text-rose-600">清空</button>
+            </div>
+            <ol id="yt-queue" class="max-h-48 overflow-y-auto space-y-1 text-xs"></ol>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1836,6 +1942,7 @@ function officeJson_(obj) {
       renderDesks();
       renderMessages();
       populateReplyDropdown();
+      if (typeof renderBoardGoals === 'function') renderBoardGoals(); // [擴充] 白板待辦便利貼
     }
 
     function getMemberStats(memberName) {
@@ -2464,6 +2571,278 @@ function officeJson_(obj) {
         setTimeout(() => toast.remove(), 320);
       }, 3600);
     }
+
+    // ==========================================
+    // [擴充] 工作目標便利貼 ＋ 辦公室點歌台
+    // ==========================================
+    const EXT_KEYS = { GOALS: 'ai_office_goals_v1', GOAL_TAB: 'ai_office_goal_tab_v1', YT_QUEUE: 'ai_office_yt_queue_v1', YT_INDEX: 'ai_office_yt_index_v1' };
+    const GOAL_COLORS = {
+      yellow: 'bg-yellow-100 border-yellow-300',
+      pink: 'bg-pink-100 border-pink-300',
+      blue: 'bg-sky-100 border-sky-300',
+      green: 'bg-emerald-100 border-emerald-300'
+    };
+    let goals = [];
+    let goalTab = 'mine';
+
+    function extLoad_(key, fallback) {
+      try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v === null ? fallback : v; } catch (e) { return fallback; }
+    }
+    function extSave_(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    }
+
+    // ---------- (1) 工作目標便利貼 ----------
+    function addGoal(event) {
+      event.preventDefault();
+      const input = document.getElementById('goal-input');
+      const text = input.value.trim().slice(0, 120);
+      if (!text) return;
+      const color = document.getElementById('goal-color').value;
+      goals.push({
+        id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        text: text,
+        due: document.getElementById('goal-due').value || '',
+        color: GOAL_COLORS[color] ? color : 'yellow',
+        done: false,
+        created: formatTaipeiNow()
+      });
+      extSave_(EXT_KEYS.GOALS, goals);
+      input.value = '';
+      document.getElementById('goal-due').value = '';
+      renderGoals();
+    }
+
+    function toggleGoal(id) {
+      const g = goals.find(x => x.id === id);
+      if (!g) return;
+      g.done = !g.done;
+      extSave_(EXT_KEYS.GOALS, goals);
+      renderGoals();
+    }
+
+    function deleteGoal(id) {
+      if (!confirm('要撕掉這張便利貼嗎？')) return;
+      goals = goals.filter(x => x.id !== id);
+      extSave_(EXT_KEYS.GOALS, goals);
+      renderGoals();
+    }
+
+    function goalDueLabel_(due) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(due || '')) return '';
+      const today = formatTaipeiNow().slice(0, 10);
+      const days = Math.round((new Date(due + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000);
+      if (days < 0) return `<span class="text-rose-700 font-black">⏰ 逾期 ${-days} 天（${due}）</span>`;
+      if (days === 0) return `<span class="text-rose-600 font-black">⏰ 今天到期</span>`;
+      return `<span class="${days <= 3 ? 'text-amber-700 font-black' : 'text-[#7D6E5D]'}">📅 ${due}（剩 ${days} 天）</span>`;
+    }
+
+    function renderGoals() {
+      const list = document.getElementById('goal-list');
+      if (!list) return;
+      const showDone = document.getElementById('goal-show-done').checked;
+      const open = goals.filter(g => !g.done);
+      const shown = goals
+        .filter(g => showDone || !g.done)
+        .sort((a, b) => (a.done - b.done) || ((a.due || '9999') < (b.due || '9999') ? -1 : (a.due || '9999') > (b.due || '9999') ? 1 : 0));
+      document.getElementById('goal-summary').textContent =
+        goals.length ? `進行中 ${open.length} 張・已完成 ${goals.length - open.length} 張` : '尚無目標，在上面輸入第一個吧';
+      list.innerHTML = shown.length ? shown.map(g => `
+        <div class="sticky-note ${GOAL_COLORS[g.color] || GOAL_COLORS.yellow} border p-3.5 pt-4 ${g.done ? 'sticky-done' : ''}">
+          <p class="sticky-text text-sm font-bold text-[#3E362E] break-words whitespace-pre-wrap">${escapeHtml(g.text)}</p>
+          <div class="mt-2 text-[11px]">${goalDueLabel_(g.due)}</div>
+          <div class="mt-2 flex items-center justify-between text-[11px]">
+            <button type="button" data-goal-toggle="${escapeHtml(g.id)}" class="font-black text-emerald-700 hover:underline">${g.done ? '↩ 復原' : '✅ 完成'}</button>
+            <button type="button" data-goal-del="${escapeHtml(g.id)}" class="font-bold text-stone-400 hover:text-rose-600">撕掉 ✕</button>
+          </div>
+        </div>`).join('')
+        : '<p class="text-xs text-stone-400 col-span-full text-center py-6">（目前沒有便利貼）</p>';
+    }
+
+    function renderBoardGoals() {
+      const box = document.getElementById('goal-board-list');
+      if (!box) return;
+      const open = (messages || []).filter(m => m.status === '待回覆' || m.status === '處理中');
+      document.getElementById('goal-board-count').textContent = open.length;
+      box.innerHTML = open.length ? open.slice().reverse().map(m => `
+        <div class="sticky-note ${m.status === '處理中' ? GOAL_COLORS.blue : GOAL_COLORS.yellow} border p-3.5 pt-4">
+          <div class="text-[11px] font-mono text-[#7D6E5D]">#${Number(m.rowIndex) || ''}・${escapeHtml(m.time)}</div>
+          <p class="text-sm font-bold text-[#3E362E] break-words mt-1">${escapeHtml(m.topic)}</p>
+          <div class="mt-2 text-[11px] text-[#5C4E3E]">
+            ${escapeHtml(m.sender)} → ${TARGET_ICONS[m.target] || ''} ${escapeHtml(m.target || '未指定')}
+            <span class="ml-1">${STATUS_ICONS[m.status] || ''} ${escapeHtml(m.status)}</span>
+          </div>
+        </div>`).join('')
+        : '<p class="text-xs text-stone-400 col-span-full text-center py-6">🎉 白板上沒有待回覆／處理中的任務</p>';
+    }
+
+    function switchGoalTab(tab) {
+      goalTab = tab === 'board' ? 'board' : 'mine';
+      extSave_(EXT_KEYS.GOAL_TAB, goalTab);
+      document.getElementById('goal-pane-mine').classList.toggle('hidden', goalTab !== 'mine');
+      document.getElementById('goal-pane-board').classList.toggle('hidden', goalTab !== 'board');
+      ['mine', 'board'].forEach(t => {
+        const b = document.getElementById('goal-tab-' + t);
+        b.className = 'px-3 py-1 rounded-xl ' + (t === goalTab ? 'bg-white text-[#3E362E] shadow-2xs' : 'text-[#7D6E5D]');
+      });
+      if (goalTab === 'board') renderBoardGoals();
+    }
+
+    // ---------- (2) 辦公室點歌台（YouTube IFrame Player API） ----------
+    // YouTube Music 網站本身不允許被嵌入，所以把 music.youtube.com 連結轉成同一首歌的 YouTube 播放器播放。
+    let ytQueue = [];
+    let ytIndex = 0;
+    let ytPlayer = null;
+    let ytApiState = 'none'; // none | loading | ready
+
+    function parseYouTubeUrl(raw) {
+      const s = String(raw || '').trim();
+      if (/^[A-Za-z0-9_-]{11}$/.test(s)) return { type: 'video', id: s };
+      let u;
+      try { u = new URL(s); } catch (e) { return null; }
+      const host = u.hostname.replace(/^(www|m)\./, '');
+      if (!['youtube.com', 'music.youtube.com', 'youtu.be', 'youtube-nocookie.com'].includes(host)) return null;
+      let v = u.searchParams.get('v') || '';
+      if (host === 'youtu.be') v = u.pathname.slice(1).split('/')[0];
+      const m = u.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/);
+      if (m) v = m[1];
+      const list = u.searchParams.get('list') || '';
+      if (/^[A-Za-z0-9_-]{11}$/.test(v)) return { type: 'video', id: v };
+      if (/^[A-Za-z0-9_-]{10,64}$/.test(list)) return { type: 'playlist', id: list };
+      return null;
+    }
+
+    function ytAddFromInput(event) {
+      event.preventDefault();
+      const urlEl = document.getElementById('yt-url');
+      const titleEl = document.getElementById('yt-title');
+      const parsed = parseYouTubeUrl(urlEl.value);
+      if (!parsed) { showToast('看不懂這個連結，請貼 YouTube 或 YouTube Music 的歌曲／播放清單網址', 'error'); return; }
+      const title = titleEl.value.trim().slice(0, 80) || (parsed.type === 'playlist' ? '播放清單 ' : '歌曲 ') + parsed.id;
+      ytQueue.push({ type: parsed.type, id: parsed.id, title: title, by: '黃韋嘉', at: formatTaipeiNow() });
+      ytSaveQueue_();
+      urlEl.value = ''; titleEl.value = '';
+      showToast('🎵 已加入待播清單：' + title, 'success');
+      if (ytQueue.length === 1 || !ytPlayer) ytPlayAt(ytQueue.length - 1);
+      else renderYtQueue();
+    }
+
+    function ytSearch(event) {
+      event.preventDefault();
+      const q = document.getElementById('yt-search').value.trim();
+      if (!q) return;
+      // 不用 API 金鑰：開新分頁到 YouTube Music 搜尋，找到歌後複製網址貼回「加入」
+      window.open('https://music.youtube.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener');
+    }
+
+    function ytSaveQueue_() {
+      extSave_(EXT_KEYS.YT_QUEUE, ytQueue.slice(-100));
+      extSave_(EXT_KEYS.YT_INDEX, ytIndex);
+    }
+
+    function ytLoadApi_(cb) {
+      if (ytApiState === 'ready') return cb();
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () { ytApiState = 'ready'; if (prev) prev(); cb(); };
+      if (ytApiState === 'loading') return;
+      ytApiState = 'loading';
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      tag.onerror = () => { ytApiState = 'none'; showToast('YouTube 播放器載入失敗，請檢查網路', 'error'); };
+      document.head.appendChild(tag);
+    }
+
+    function ytPlayAt(i) {
+      if (!ytQueue.length) return;
+      ytIndex = Math.max(0, Math.min(i, ytQueue.length - 1));
+      ytSaveQueue_();
+      renderYtQueue();
+      const item = ytQueue[ytIndex];
+      document.getElementById('yt-empty').classList.add('hidden');
+      ytLoadApi_(() => {
+        if (!ytPlayer) {
+          ytPlayer = new YT.Player('yt-player', {
+            host: 'https://www.youtube-nocookie.com',
+            width: '100%', height: '100%',
+            videoId: item.type === 'video' ? item.id : undefined,
+            playerVars: Object.assign({ autoplay: 1, rel: 0, playsinline: 1 },
+              item.type === 'playlist' ? { listType: 'playlist', list: item.id } : {}),
+            events: {
+              onStateChange: e => { if (e.data === YT.PlayerState.ENDED && ytQueue[ytIndex] && ytQueue[ytIndex].type === 'video') ytNext(); },
+              onError: () => { showToast('這首無法嵌入播放（版權限制），自動跳下一首', 'error'); setTimeout(ytNext, 1200); }
+            }
+          });
+        } else if (item.type === 'playlist') {
+          ytPlayer.loadPlaylist({ listType: 'playlist', list: item.id });
+        } else {
+          ytPlayer.loadVideoById(item.id);
+        }
+      });
+    }
+
+    function ytNext() {
+      if (ytIndex < ytQueue.length - 1) ytPlayAt(ytIndex + 1);
+      else showToast('已經是最後一首了', 'info');
+    }
+    function ytPrev() { if (ytIndex > 0) ytPlayAt(ytIndex - 1); }
+    function ytToggle() {
+      if (!ytPlayer || typeof ytPlayer.getPlayerState !== 'function') { if (ytQueue.length) ytPlayAt(ytIndex); return; }
+      if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
+    }
+    function ytRemove(i) {
+      ytQueue.splice(i, 1);
+      if (i < ytIndex) ytIndex--;
+      if (ytIndex >= ytQueue.length) ytIndex = Math.max(0, ytQueue.length - 1);
+      ytSaveQueue_();
+      renderYtQueue();
+    }
+    function ytClearQueue() {
+      if (!ytQueue.length || !confirm('清空整個待播清單？')) return;
+      ytQueue = []; ytIndex = 0; ytSaveQueue_();
+      if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
+      document.getElementById('yt-empty').classList.remove('hidden');
+      renderYtQueue();
+    }
+
+    function renderYtQueue() {
+      const ol = document.getElementById('yt-queue');
+      if (!ol) return;
+      document.getElementById('yt-queue-count').textContent = ytQueue.length;
+      const cur = ytQueue[ytIndex];
+      document.getElementById('yt-now').textContent = cur ? '▶ 正在播放：' + cur.title : '—';
+      ol.innerHTML = ytQueue.map((q, i) => `
+        <li class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl ${i === ytIndex ? 'bg-red-50 border border-red-200' : 'bg-[#FAF6F0]'}">
+          <span class="font-mono text-[#9A8A78] w-5 text-right">${i === ytIndex ? '▶' : i + 1}</span>
+          <button type="button" data-yt-play="${i}" class="flex-1 min-w-0 text-left truncate font-bold text-[#3E362E] hover:text-red-600">${q.type === 'playlist' ? '📃 ' : ''}${escapeHtml(q.title)}</button>
+          <button type="button" data-yt-del="${i}" class="text-stone-400 hover:text-rose-600" title="移除">✕</button>
+        </li>`).join('') || '<li class="text-stone-400 text-center py-3">（空的，先點一首歌吧）</li>';
+    }
+
+    function initOfficeExtras() {
+      const g = extLoad_(EXT_KEYS.GOALS, []);
+      goals = Array.isArray(g) ? g.filter(x => x && typeof x.text === 'string' && typeof x.id === 'string') : [];
+      renderGoals();
+      switchGoalTab(extLoad_(EXT_KEYS.GOAL_TAB, 'mine'));
+
+      const q = extLoad_(EXT_KEYS.YT_QUEUE, []);
+      ytQueue = Array.isArray(q) ? q.filter(x => x && /^[A-Za-z0-9_-]{10,64}$/.test(String(x.id)) && (x.type === 'video' || x.type === 'playlist')) : [];
+      ytIndex = Math.min(Number(extLoad_(EXT_KEYS.YT_INDEX, 0)) || 0, Math.max(0, ytQueue.length - 1));
+      renderYtQueue(); // 不自動播放（瀏覽器會擋自動播放），按 ⏯ 或點清單上的歌開始
+
+      // 事件委派（不在 HTML 裡組 onclick 字串，避免注入）
+      document.getElementById('goal-list').addEventListener('click', e => {
+        const t = e.target.closest('[data-goal-toggle],[data-goal-del]');
+        if (!t) return;
+        if (t.dataset.goalToggle) toggleGoal(t.dataset.goalToggle); else deleteGoal(t.dataset.goalDel);
+      });
+      document.getElementById('yt-queue').addEventListener('click', e => {
+        const t = e.target.closest('[data-yt-play],[data-yt-del]');
+        if (!t) return;
+        if (t.dataset.ytPlay !== undefined) ytPlayAt(Number(t.dataset.ytPlay)); else ytRemove(Number(t.dataset.ytDel));
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initOfficeExtras);
 
     window.addEventListener('DOMContentLoaded', init);
   </script>
