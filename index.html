@@ -494,7 +494,7 @@
 
     <!-- Mode Warning Banner if GAS not connected -->
     <div id="chat-offline-alert" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs text-amber-950 flex items-center justify-between gap-2 shrink-0">
-      <span>⚠️ 需先連線「模式 A（Apps Script）」並更新後端程式碼，才能透過後端安全呼叫室長。</span>
+      <span>⚠️ 需先連線試算表，才能透過後端安全呼叫室長。</span>
       <button onclick="closeGeminiChat(); openConnectModal();" class="shrink-0 px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-[11px]">
         前往設定
       </button>
@@ -544,104 +544,53 @@
     </form>
   </aside>
 
-  <!-- Modal 1: Connect Google Sheet (Mode A: Apps Script Web App / Mode B: CSV) -->
+  <!-- Modal 1: Connect Google Sheet (Apps Script Web App) -->
   <div id="connect-modal" class="fixed inset-0 bg-stone-900/45 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-[#FFFDF9] rounded-3xl max-w-3xl w-full border-2 border-[#E5D9CA] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+    <div class="bg-[#FFFDF9] rounded-3xl max-w-2xl w-full border-2 border-[#E5D9CA] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
       <!-- Header -->
       <div class="px-6 py-4 border-b border-[#E5D9CA] bg-[#F6EFE6] flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
           <span class="text-lg">🔗</span>
-          <h3 class="text-base font-black text-[#3E362E]">連線《AI 辦公室溝通區》即時同步 & 室長後端</h3>
+          <h3 class="text-base font-black text-[#3E362E]">連線《AI 辦公室溝通區》</h3>
         </div>
         <button onclick="closeConnectModal()" class="p-1.5 rounded-xl text-[#8C7B68] hover:text-[#3E362E] hover:bg-white">✕</button>
       </div>
 
-      <!-- Tabs -->
-      <div class="px-6 pt-3 bg-[#F9F4EC] border-b border-[#E5D9CA] flex flex-wrap gap-2 shrink-0">
-        <button id="conn-tab-btn-a" onclick="switchConnectTab('a')" class="px-4 py-2 rounded-t-2xl text-xs font-black bg-white text-sky-800 border-t-2 border-x-2 border-[#E5D9CA] -mb-px">
-          ⚡ 模式 A（推薦）：Apps Script 雙向讀寫＋室長對話
-        </button>
-        <button id="conn-tab-btn-b" onclick="switchConnectTab('b')" class="px-4 py-2 rounded-t-2xl text-xs font-bold text-[#7D6E5D] hover:text-[#3E362E]">
-          📄 模式 B（免部署）：發布到網路 CSV 唯讀
-        </button>
-        <button id="conn-tab-btn-code" onclick="switchConnectTab('code')" class="px-4 py-2 rounded-t-2xl text-xs font-bold text-amber-800 hover:text-amber-950">
-          🧩 一鍵複製 Apps Script 後端程式碼（含室長對話）
-        </button>
-      </div>
-
       <!-- Body -->
-      <div class="p-6 overflow-y-auto space-y-5 flex-1">
-        <!-- Mode A -->
-        <div id="conn-tab-a" class="space-y-4">
-          <div class="rounded-2xl bg-sky-50/70 border border-sky-200 p-4 text-xs text-sky-950 space-y-1.5 leading-relaxed">
-            <div class="font-black text-sm text-sky-900">為什麼推薦模式 A？</div>
-            <p>1. 網頁每 30 秒自動抓取各成員寫入「訊息」分頁的最新發言、狀態與目標對象。</p>
-            <p>2. 你可以直接在網頁上<b>新增留言</b>、<b>切換狀態</b>，以及使用<b>「💬 室長對話室」</b>透過後端安全呼叫 Gemini API（金鑰留在 Google 指令碼屬性，不進公開網頁）。</p>
-            <p>3. 若你原本已經部署過 <code>Office連接</code> 專案，請切換到右側「🧩 一鍵複製 Apps Script 後端程式碼」覆蓋更新，並點「部署 ＞ 管理部署作業 ＞ 編輯 ＞ 版本選<b>新版本</b>」即可升級支援室長對話。</p>
-          </div>
-
-          <div class="space-y-1.5">
-            <label class="block text-xs font-black text-[#4A4035]">Apps Script Web App 網址（以 <code class="font-mono">/exec</code> 結尾）</label>
-            <input
-              id="input-gas-url"
-              type="url"
-              placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-              class="w-full rounded-2xl border-2 border-[#DFD2C2] bg-white px-4 py-2.5 text-xs font-mono focus:outline-none focus:border-sky-400"
-            />
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-            <button onclick="disconnectSheet()" class="px-3.5 py-2 rounded-2xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
-              切回離線預覽模式
-            </button>
-            <button onclick="saveAndConnectGas()" class="px-5 py-2.5 rounded-2xl text-xs font-black text-white bg-sky-600 hover:bg-sky-700 shadow-sm transition">
-              ✅ 儲存並立即連線同步
-            </button>
-          </div>
+      <div class="p-6 overflow-y-auto space-y-4 flex-1">
+        <div class="space-y-1.5">
+          <label for="input-gas-url" class="block text-xs font-black text-[#4A4035]">Apps Script 網頁應用程式網址（以 <code class="font-mono">/exec</code> 結尾）</label>
+          <input
+            id="input-gas-url"
+            type="url"
+            placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            class="w-full rounded-2xl border-2 border-[#DFD2C2] bg-white px-4 py-2.5 text-xs font-mono focus:outline-none focus:border-sky-400"
+          />
+          <p class="text-[11px] text-[#8C7B68]">連線後會每 30 秒同步訊息，也能在網頁上留言、改狀態和使用室長對話。網址只存在這台裝置的瀏覽器裡。</p>
         </div>
 
-        <!-- Mode B -->
-        <div id="conn-tab-b" class="hidden space-y-4">
-          <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4 text-xs text-emerald-950 space-y-1.5 leading-relaxed">
-            <div class="font-black text-sm text-emerald-900">免寫程式！3 步驟開啟唯讀即時同步</div>
-            <p>1. 打開你的 Google 試算表《AI 辦公室溝通區》。</p>
-            <p>2. 點選上方選單 <b>「檔案 ＞ 共用 ＞ 發布到網路」</b>，將第一個下拉選單從「整份文件」改選為 <b>「訊息」</b>，第二個下拉選單改選為 <b>「逗號分隔值 (.csv)」</b>，按下發布並複製連結。</p>
-            <p>3. 將該 CSV 連結貼在下方並儲存，網頁就會自動解析含換行與雙引號的完整訊息！（註：CSV 模式僅供唯讀觀看，無法直接寫回白板或使用室長對話）</p>
-          </div>
-
-          <div class="space-y-1.5">
-            <label class="block text-xs font-black text-[#4A4035]">「訊息」分頁的發布 CSV 連結</label>
-            <input
-              id="input-csv-url"
-              type="url"
-              placeholder="https://docs.google.com/spreadsheets/d/e/2PACX-.../pub?gid=...&single=true&output=csv"
-              class="w-full rounded-2xl border-2 border-[#DFD2C2] bg-white px-4 py-2.5 text-xs font-mono focus:outline-none focus:border-emerald-400"
-            />
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-            <button onclick="disconnectSheet()" class="px-3.5 py-2 rounded-2xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
-              切回離線預覽模式
-            </button>
-            <button onclick="saveAndConnectCsv()" class="px-5 py-2.5 rounded-2xl text-xs font-black text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">
-              ✅ 儲存 CSV 連結並立即讀取
-            </button>
-          </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button onclick="disconnectSheet()" class="px-3.5 py-2 rounded-2xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
+            中斷連線
+          </button>
+          <button onclick="saveAndConnectGas()" class="px-5 py-2.5 rounded-2xl text-xs font-black text-white bg-sky-600 hover:bg-sky-700 shadow-sm transition">
+            ✅ 儲存並連線
+          </button>
         </div>
 
-        <!-- Apps Script Full Code Tab -->
-        <div id="conn-tab-code" class="hidden space-y-3">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h4 class="text-sm font-black text-[#3E362E]">《AI 辦公室溝通區》中控台後端程式碼（含室長對話轉接）</h4>
-              <p class="text-xs text-[#7D6E5D]">貼入綁定試算表的 Web App 專案（如 <code class="font-mono">Office連接</code>），並在「專案設定 ＞ 指令碼屬性」填入 <code class="font-mono">GEMINI_API_KEY</code>，部署新版本後即可使用！</p>
-            </div>
+        <!-- Backend code (only needed when setting up or updating the script) -->
+        <details class="rounded-2xl border border-[#E5D9CA] bg-[#FAF6F0]">
+          <summary class="cursor-pointer px-4 py-3 text-xs font-black text-amber-900">🧩 後端程式碼（第一次設定或程式更新時才需要）</summary>
+          <div class="px-4 pb-4 space-y-3">
+            <ol class="text-xs text-[#5C4E3E] space-y-1 list-decimal pl-4 leading-relaxed">
+              <li>複製下方程式碼，貼到試算表的 Apps Script 專案（例如 <code class="font-mono">Office連接</code>）取代全部內容並儲存。</li>
+              <li>「專案設定 ＞ 指令碼屬性」要有 <code class="font-mono">GEMINI_API_KEY</code>（室長對話用）。</li>
+              <li>「部署 ＞ 管理部署作業 ＞ 編輯 ＞ 版本選<b>新版本</b> ＞ 部署」，<code class="font-mono">/exec</code> 網址不會變。</li>
+            </ol>
             <button onclick="copyGasCode()" class="px-4 py-2 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black shadow-xs transition">
-              📋 一鍵複製完整程式碼
+              📋 複製程式碼
             </button>
-          </div>
-
-          <textarea id="gas-code-box" readonly rows="16" class="w-full rounded-2xl border border-stone-700 bg-stone-900 text-emerald-300 p-3.5 text-xs font-mono leading-relaxed focus:outline-none">/**
+            <textarea id="gas-code-box" readonly rows="14" class="w-full rounded-2xl border border-stone-700 bg-stone-900 text-emerald-300 p-3.5 text-xs font-mono leading-relaxed focus:outline-none">/**
  * 🐱 AI 助理辦公室｜《AI 辦公室溝通區》中控台後端（支援六欄讀寫 + 室長 Gemini 對話轉接）
  * 安裝位置：打開綁定《AI 辦公室溝通區》的網頁應用程式專案（例如 Office連接）貼上儲存。
  * 設定步驟：
@@ -864,7 +813,8 @@ function officeJson_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }</textarea>
-        </div>
+          </div>
+        </details>
       </div>
     </div>
   </div>
@@ -965,9 +915,8 @@ function officeJson_(obj) {
     const KEYS = {
       MESSAGES: 'ai_office_comm_messages_v2',
       AVATARS: 'muse_claude_comm_avatars_v1',
-      CONN_MODE: 'muse_claude_comm_mode_v1', // 'offline' | 'gas' | 'csv'
+      CONN_MODE: 'muse_claude_comm_mode_v1', // 'offline' | 'gas'
       GAS_URL: 'muse_claude_comm_gas_url_v1',
-      CSV_URL: 'muse_claude_comm_csv_url_v1',
       GEMINI_CHAT: 'ai_office_gemini_chat_v1'
     };
 
@@ -1116,9 +1065,8 @@ function officeJson_(obj) {
     // ==========================================
     let messages = [];
     let customAvatars = {};
-    let connMode = 'offline'; // 'offline' | 'gas' | 'csv'
+    let connMode = 'offline'; // 'offline' | 'gas'
     let gasUrl = '';
-    let csvUrl = '';
     let currentView = 'timeline';
     let sortNewestFirst = true;
     let senderFilter = 'ALL';
@@ -1157,12 +1105,10 @@ function officeJson_(obj) {
         }
       } catch (e) {}
 
-      connMode = localStorage.getItem(KEYS.CONN_MODE) || 'offline';
       gasUrl = localStorage.getItem(KEYS.GAS_URL) || '';
-      csvUrl = localStorage.getItem(KEYS.CSV_URL) || '';
+      connMode = localStorage.getItem(KEYS.CONN_MODE) === 'gas' && gasUrl ? 'gas' : 'offline';
 
       document.getElementById('input-gas-url').value = gasUrl;
-      document.getElementById('input-csv-url').value = csvUrl;
 
       try {
         const savedMsgs = JSON.parse(localStorage.getItem(KEYS.MESSAGES) || 'null');
@@ -1213,7 +1159,7 @@ function officeJson_(obj) {
     }
 
     // ==========================================
-    // 4. Google Sheet Sync (Mode A: GAS / Mode B: CSV)
+    // 4. Google Sheet Sync (Apps Script Web App)
     // ==========================================
     function updateConnectionUI() {
       const badge = document.getElementById('conn-badge');
@@ -1234,17 +1180,6 @@ function officeJson_(obj) {
         chatPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
         chatPill.textContent = '🟢 後端已連線';
         chatOfflineAlert.classList.add('hidden');
-      } else if (connMode === 'csv' && csvUrl) {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span><span>🟢 已連線即時同步（CSV 唯讀）</span>`;
-        banner.classList.add('hidden');
-        writeInd.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
-        writeInd.textContent = '👀 CSV 唯讀同步中（若要從網頁直接寫回試算表或使用室長對話，請改用模式 A）';
-        resetDemoBtn.classList.add('hidden');
-
-        chatPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200';
-        chatPill.textContent = 'CSV 唯讀模式';
-        chatOfflineAlert.classList.remove('hidden');
       } else {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-stone-100 text-stone-600 border border-stone-200';
         badge.innerHTML = `<span>⚪</span><span>離線預覽</span>`;
@@ -1288,12 +1223,6 @@ function officeJson_(obj) {
             status: String(r.status || '').trim(),
             target: String(r.target || '').trim()
           }));
-        } else if (connMode === 'csv' && csvUrl) {
-          const cacheBuster = csvUrl.includes('?') ? `&_t=${Date.now()}` : `?_t=${Date.now()}`;
-          const res = await fetch(csvUrl + cacheBuster);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const csvText = await res.text();
-          messages = parseSheetCsv(csvText);
         }
 
         saveMessagesLocal();
@@ -1310,75 +1239,11 @@ function officeJson_(obj) {
       } catch (err) {
         console.error('Sync failed:', err);
         if (isManual) {
-          showToast(`同步失敗：${err.message}（請確認試算表權限或連結是否正確）`, 'error');
+          showToast(`同步失敗：${err.message}（請確認 /exec 網址和部署的存取權限）`, 'error');
         }
       } finally {
         spinner.classList.remove('animate-spin');
       }
-    }
-
-    function parseSheetCsv(text) {
-      const rows = [];
-      let currentRow = [];
-      let currentVal = '';
-      let inQuotes = false;
-
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        const next = text[i + 1];
-
-        if (inQuotes) {
-          if (ch === '"' && next === '"') {
-            currentVal += '"';
-            i++;
-          } else if (ch === '"') {
-            inQuotes = false;
-          } else {
-            currentVal += ch;
-          }
-        } else {
-          if (ch === '"') {
-            inQuotes = true;
-          } else if (ch === ',') {
-            currentRow.push(currentVal);
-            currentVal = '';
-          } else if (ch === '\r' && next === '\n') {
-            currentRow.push(currentVal);
-            rows.push(currentRow);
-            currentRow = [];
-            currentVal = '';
-            i++;
-          } else if (ch === '\n' || ch === '\r') {
-            currentRow.push(currentVal);
-            rows.push(currentRow);
-            currentRow = [];
-            currentVal = '';
-          } else {
-            currentVal += ch;
-          }
-        }
-      }
-      if (currentVal.length > 0 || currentRow.length > 0) {
-        currentRow.push(currentVal);
-        rows.push(currentRow);
-      }
-
-      if (rows.length <= 1) return [];
-      const parsed = [];
-      for (let r = 1; r < rows.length; r++) {
-        const cols = rows[r];
-        if (cols.every(c => !String(c || '').trim())) continue;
-        parsed.push({
-          rowIndex: r + 1,
-          time: String(cols[0] || '').trim(),
-          sender: String(cols[1] || '').trim(),
-          topic: String(cols[2] || '').trim(),
-          content: String(cols[3] || '').trim(),
-          status: String(cols[4] || '').trim(),
-          target: String(cols[5] || '').trim()
-        });
-      }
-      return parsed;
     }
 
     // ==========================================
@@ -1464,7 +1329,7 @@ function officeJson_(obj) {
       if (!text) return;
 
       if (connMode !== 'gas' || !gasUrl) {
-        showToast('請先連線「模式 A（Apps Script）」並更新後端程式碼，才能呼叫室長！', 'error');
+        showToast('請先連線試算表，才能呼叫室長！', 'error');
         return;
       }
 
@@ -1561,7 +1426,7 @@ function officeJson_(obj) {
       if (item.sent) return;
 
       if (connMode !== 'gas' || !gasUrl) {
-        showToast('請先連線模式 A（Apps Script）才能寫入試算表', 'error');
+        showToast('請先連線試算表才能寫入', 'error');
         return;
       }
 
@@ -1827,12 +1692,7 @@ function officeJson_(obj) {
           messages.push(newMsg);
           saveMessagesLocal();
           renderAll();
-          showToast(
-            connMode === 'csv'
-              ? '📝 已暫存於本地畫面（目前為 CSV 唯讀連線，若需寫回試算表請改用模式 A）'
-              : '📝 已追加至本地預覽白板！',
-            'success'
-          );
+          showToast('📝 已追加至本地預覽白板！', 'success');
         }
 
         document.getElementById('msg-reply-target').value = '';
@@ -2282,7 +2142,6 @@ function officeJson_(obj) {
     // 11. Modals (Connect / Rules / Avatar)
     // ==========================================
     function openConnectModal() {
-      switchConnectTab(connMode === 'csv' ? 'b' : 'a');
       document.getElementById('connect-modal').classList.remove('hidden');
     }
 
@@ -2290,41 +2149,16 @@ function officeJson_(obj) {
       document.getElementById('connect-modal').classList.add('hidden');
     }
 
-    function switchConnectTab(tab) {
-      ['a', 'b', 'code'].forEach(t => {
-        document.getElementById(`conn-tab-${t}`).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById(`conn-tab-btn-${t}`);
-        btn.className = t === tab
-          ? 'px-4 py-2 rounded-t-2xl text-xs font-black bg-white text-sky-800 border-t-2 border-x-2 border-[#E5D9CA] -mb-px'
-          : 'px-4 py-2 rounded-t-2xl text-xs font-bold text-[#7D6E5D] hover:text-[#3E362E]';
-      });
-    }
-
     function saveAndConnectGas() {
       const url = document.getElementById('input-gas-url').value.trim();
-      if (!url) {
-        showToast('請先貼上 Google Apps Script Web App 網址（.../exec）！', 'error');
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url)) {
+        showToast('請貼上以 /exec 結尾的 Apps Script 網址', 'error');
         return;
       }
       gasUrl = url;
       connMode = 'gas';
       localStorage.setItem(KEYS.GAS_URL, gasUrl);
       localStorage.setItem(KEYS.CONN_MODE, 'gas');
-      updateConnectionUI();
-      closeConnectModal();
-      syncFromSheet(true);
-    }
-
-    function saveAndConnectCsv() {
-      const url = document.getElementById('input-csv-url').value.trim();
-      if (!url) {
-        showToast('請先貼上 Google 試算表發布的 CSV 連結！', 'error');
-        return;
-      }
-      csvUrl = url;
-      connMode = 'csv';
-      localStorage.setItem(KEYS.CSV_URL, csvUrl);
-      localStorage.setItem(KEYS.CONN_MODE, 'csv');
       updateConnectionUI();
       closeConnectModal();
       syncFromSheet(true);
@@ -2338,7 +2172,7 @@ function officeJson_(obj) {
       updateConnectionUI();
       renderAll();
       closeConnectModal();
-      showToast('已切換回離線預覽模式', 'info');
+      showToast('已中斷連線，切回離線預覽', 'info');
     }
 
     function copyGasCode() {
@@ -2347,7 +2181,7 @@ function officeJson_(obj) {
       box.setSelectionRange(0, 99999);
       try {
         document.execCommand('copy');
-        showToast('📋 已複製完整 Apps Script 後端程式碼！請貼入 Web App 專案並部署新版本。', 'success');
+        showToast('📋 已複製後端程式碼！貼上後記得部署新版本。', 'success');
       } catch (e) {
         showToast('複製失敗，請手動全選上方程式碼複製。', 'error');
       }
