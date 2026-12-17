@@ -97,7 +97,7 @@
     .typing-dot:nth-child(2) { animation: dotPulse 1.2s infinite 0.2s; }
     .typing-dot:nth-child(3) { animation: dotPulse 1.2s infinite 0.4s; }
 
-    /* ===== [擴充] 工作目標便利貼 ＋ 音樂點歌 ===== */
+    /* ===== [擴充] 工作目標便利貼 ===== */
     .sticky-note {
       position: relative;
       border-radius: 4px 4px 18px 4px;
@@ -117,8 +117,6 @@
       border-radius: 2px;
     }
     .sticky-done .sticky-text { text-decoration: line-through; opacity: .55; }
-    .yt-frame-wrap { position: relative; width: 100%; padding-top: 56.25%; background: #2E2924; border-radius: 16px; overflow: hidden; }
-    .yt-frame-wrap > div, .yt-frame-wrap > iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-amber-100 selection:text-amber-950">
@@ -230,11 +228,11 @@
       </div>
     </section>
 
-    <!-- 2.5 [擴充] 工作目標便利貼 ＋ 音樂點歌 -->
-    <section aria-label="工作目標與音樂" class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+    <!-- 2.5 [擴充] 工作目標便利貼 -->
+    <section aria-label="工作目標">
 
       <!-- (1) 工作目標便利貼 -->
-      <div class="lg:col-span-3 bg-white rounded-3xl border-2 border-[#E6DACB] soft-card overflow-hidden">
+      <div class="bg-white rounded-3xl border-2 border-[#E6DACB] soft-card overflow-hidden">
         <div class="px-5 py-3.5 bg-gradient-to-r from-yellow-50 via-[#FFFDF9] to-amber-50 border-b border-[#EFE6DA] flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
             <span class="w-8 h-8 rounded-2xl bg-yellow-400 text-white flex items-center justify-center text-sm">📌</span>
@@ -269,55 +267,6 @@
 
         <div id="goal-pane-board" class="p-5 hidden">
           <div id="goal-board-list" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 pt-2"></div>
-        </div>
-      </div>
-
-      <!-- (2) 音樂點歌 / 播放器 -->
-      <div class="lg:col-span-2 bg-white rounded-3xl border-2 border-[#E6DACB] soft-card overflow-hidden">
-        <div class="px-5 py-3.5 bg-gradient-to-r from-rose-50 via-[#FFFDF9] to-red-50 border-b border-[#EFE6DA] flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-2xl bg-red-500 text-white flex items-center justify-center text-sm">🎵</span>
-          <div>
-            <h2 class="text-sm sm:text-base font-black text-[#3E362E]">辦公室點歌台</h2>
-            <p class="text-xs text-[#7D6E5D]">直接搜歌、點心情一鍵播、或從一首歌開「相似歌曲電台」</p>
-          </div>
-        </div>
-        <div class="p-5 space-y-3">
-          <div class="yt-frame-wrap"><div id="yt-player"></div>
-            <div id="yt-empty" class="flex items-center justify-center text-center text-xs text-stone-300 px-6">🎧 還沒點歌<br>在下方搜尋歌名，或點一個心情按鈕</div>
-          </div>
-          <div id="yt-now" class="text-xs font-bold text-[#5C4E3E] truncate">—</div>
-          <div class="flex gap-2">
-            <button type="button" onclick="ytPrev()" class="flex-1 py-1.5 rounded-xl border-2 border-[#E5D9CA] text-sm hover:bg-[#FAF5EE]" title="上一首">⏮</button>
-            <button type="button" onclick="ytToggle()" class="flex-1 py-1.5 rounded-xl border-2 border-[#E5D9CA] text-sm hover:bg-[#FAF5EE]" title="播放／暫停">⏯</button>
-            <button type="button" onclick="ytNext()" class="flex-1 py-1.5 rounded-xl border-2 border-[#E5D9CA] text-sm hover:bg-[#FAF5EE]" title="下一首">⏭</button>
-            <button type="button" onclick="ytStartRadio()" class="flex-[2] py-1.5 rounded-xl border-2 border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100" title="用正在播的這首歌開一個自動接續的相似歌曲電台">📻 相似歌曲電台</button>
-          </div>
-          <label class="flex items-center gap-1.5 text-[11px] text-[#7D6E5D] cursor-pointer"><input type="checkbox" id="yt-auto-radio" onchange="ytSetAutoRadio(this.checked)" /> 待播清單播完後自動接相似歌曲電台（不會停）</label>
-          <form onsubmit="ytSearch(event)" class="flex gap-2">
-            <input id="yt-search" placeholder="🔍 輸入歌名或歌手，按 Enter" class="flex-1 min-w-0 rounded-2xl border-2 border-[#E5D9CA] bg-[#FFFDF9] px-3.5 py-2 text-xs focus:outline-none focus:border-red-300" />
-            <button class="px-4 py-2 rounded-2xl text-xs font-black text-white bg-red-500 hover:bg-red-600 shrink-0">搜尋</button>
-          </form>
-          <div id="yt-moods" class="flex flex-wrap gap-1.5"></div>
-          <div id="yt-results" class="hidden space-y-1 max-h-64 overflow-y-auto"></div>
-          <div class="flex items-center justify-between text-[11px] text-[#9A8A78]">
-            <span id="yt-key-status"></span>
-            <button type="button" onclick="ytSetApiKey()" class="font-bold hover:text-red-600">⚙ YouTube 金鑰</button>
-          </div>
-          <details class="text-xs">
-            <summary class="cursor-pointer text-[11px] font-bold text-[#7D6E5D]">已經有連結？貼上加入（選用）</summary>
-            <form onsubmit="ytAddFromInput(event)" class="flex gap-2 mt-2">
-              <input id="yt-url" placeholder="貼上 YouTube／YT Music 歌曲或播放清單網址，會自動加入" class="flex-1 min-w-0 rounded-2xl border-2 border-[#E5D9CA] bg-[#FFFDF9] px-3.5 py-2 text-xs font-mono focus:outline-none focus:border-red-300" />
-              <input id="yt-title" type="hidden" />
-              <button class="px-3 py-2 rounded-2xl text-xs font-black text-white bg-red-500 hover:bg-red-600 shrink-0">加入</button>
-            </form>
-          </details>
-          <div>
-            <div class="flex items-center justify-between text-xs font-black text-[#5C4E3E] mb-1">
-              <span>待播清單 <span id="yt-queue-count" class="font-mono">0</span></span>
-              <button type="button" onclick="ytClearQueue()" class="text-[11px] font-bold text-stone-400 hover:text-rose-600">清空</button>
-            </div>
-            <ol id="yt-queue" class="max-h-48 overflow-y-auto space-y-1 text-xs"></ol>
-          </div>
         </div>
       </div>
     </section>
@@ -2582,9 +2531,11 @@ function officeJson_(obj) {
     }
 
     // ==========================================
-    // [擴充] 工作目標便利貼 ＋ 辦公室點歌台
+    // [擴充] 工作目標便利貼
     // ==========================================
-    const EXT_KEYS = { GOALS: 'ai_office_goals_v1', GOAL_TAB: 'ai_office_goal_tab_v1', YT_QUEUE: 'ai_office_yt_queue_v1', YT_INDEX: 'ai_office_yt_index_v1', YT_API_KEY: 'ai_office_yt_api_key_v1', YT_AUTO_RADIO: 'ai_office_yt_auto_radio_v1' };
+    const EXT_KEYS = { GOALS: 'ai_office_goals_v1', GOAL_TAB: 'ai_office_goal_tab_v1' };
+    // 點歌台已移除：清掉舊版留在瀏覽器裡的點歌資料（含 YouTube 金鑰）
+    try { ['ai_office_yt_queue_v1', 'ai_office_yt_index_v1', 'ai_office_yt_api_key_v1', 'ai_office_yt_auto_radio_v1'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
     const GOAL_COLORS = {
       yellow: 'bg-yellow-100 border-yellow-300',
       pink: 'bg-pink-100 border-pink-300',
@@ -2697,317 +2648,18 @@ function officeJson_(obj) {
       if (goalTab === 'board') renderBoardGoals();
     }
 
-    // ---------- (2) 辦公室點歌台（YouTube IFrame Player API） ----------
-    // YouTube Music 網站本身不允許被嵌入，所以把 music.youtube.com 連結轉成同一首歌的 YouTube 播放器播放。
-    let ytQueue = [];
-    let ytIndex = 0;
-    let ytPlayer = null;
-    let ytApiState = 'none'; // none | loading | ready
-
-    function parseYouTubeUrl(raw) {
-      const s = String(raw || '').trim();
-      if (/^[A-Za-z0-9_-]{11}$/.test(s)) return { type: 'video', id: s };
-      let u;
-      try { u = new URL(s); } catch (e) { return null; }
-      const host = u.hostname.replace(/^(www|m)\./, '');
-      if (!['youtube.com', 'music.youtube.com', 'youtu.be', 'youtube-nocookie.com'].includes(host)) return null;
-      let v = u.searchParams.get('v') || '';
-      if (host === 'youtu.be') v = u.pathname.slice(1).split('/')[0];
-      const m = u.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/);
-      if (m) v = m[1];
-      const list = u.searchParams.get('list') || '';
-      if (/^[A-Za-z0-9_-]{11}$/.test(v)) return { type: 'video', id: v };
-      if (/^[A-Za-z0-9_-]{10,64}$/.test(list)) return { type: 'playlist', id: list };
-      return null;
-    }
-
-    function ytAddFromInput(event) {
-      event.preventDefault();
-      const urlEl = document.getElementById('yt-url');
-      const titleEl = document.getElementById('yt-title');
-      const parsed = parseYouTubeUrl(urlEl.value);
-      if (!parsed) { showToast('看不懂這個連結，請貼 YouTube 或 YouTube Music 的歌曲／播放清單網址', 'error'); return; }
-      const title = titleEl.value.trim().slice(0, 80) || (parsed.type === 'playlist' ? '播放清單 ' : '歌曲 ') + parsed.id;
-      ytQueue.push({ type: parsed.type, id: parsed.id, title: title, by: '黃韋嘉', at: formatTaipeiNow() });
-      ytSaveQueue_();
-      urlEl.value = ''; titleEl.value = '';
-      showToast('🎵 已加入待播清單：' + title, 'success');
-      if (ytQueue.length === 1 || !ytPlayer) ytPlayAt(ytQueue.length - 1);
-      else renderYtQueue();
-    }
-
-    // ---- 站內搜尋：YouTube Data API v3（金鑰只存在這台電腦的瀏覽器，不寫進公開的 index.html）----
-    // 每次搜尋耗 100 單位，免費額度每天 10,000 單位 ≈ 每天 100 次搜尋。
-    const YT_MOODS = [
-      { label: '☕ 專心 Lo-fi', q: 'lofi hip hop 讀書 工作 音樂' },
-      { label: '🎷 咖啡廳爵士', q: 'cafe jazz 咖啡廳 爵士 輕音樂' },
-      { label: '🎹 鋼琴輕音樂', q: 'relaxing piano 鋼琴 輕音樂 工作' },
-      { label: '🎤 華語流行', q: '華語流行 熱門歌曲 2026' },
-      { label: '🌃 日系 City Pop', q: 'city pop 日文 經典' },
-      { label: '🔥 提神快歌', q: 'upbeat 提神 快歌 工作' },
-      { label: '🌧 雨聲白噪音', q: 'rain sounds 雨聲 白噪音 專注' }
-    ];
-    let ytApiKey = '';
-    let ytAutoRadio = false;
-    let ytLastResults = [];
-
-    function ytDecode_(s) { const t = document.createElement('textarea'); t.innerHTML = String(s || ''); return t.value; }
-
-    function ytSetApiKey() {
-      const cur = ytApiKey ? '（目前已設定，留空按確定可清除）' : '';
-      const v = prompt('貼上 YouTube Data API v3 金鑰' + cur + '\n只會存在這台電腦的瀏覽器，不會上傳或寫進網頁原始碼。', '');
-      if (v === null) return;
-      ytApiKey = v.trim();
-      try { if (ytApiKey) localStorage.setItem(EXT_KEYS.YT_API_KEY, ytApiKey); else localStorage.removeItem(EXT_KEYS.YT_API_KEY); } catch (e) {}
-      ytRenderKeyStatus_();
-      showToast(ytApiKey ? '✅ 已設定金鑰，現在可以直接在這裡搜歌' : '已清除金鑰', 'success');
-    }
-    function ytRenderKeyStatus_() {
-      const el = document.getElementById('yt-key-status');
-      if (el) el.textContent = ytApiKey ? '🔑 站內搜尋已啟用' : '未設金鑰：搜尋會開 YT Music 新分頁（設金鑰後可在這裡直接點播）';
-    }
-    function ytSetAutoRadio(on) { ytAutoRadio = !!on; extSave_(EXT_KEYS.YT_AUTO_RADIO, ytAutoRadio); }
-
-    function ytRenderMoods_() {
-      const box = document.getElementById('yt-moods');
-      if (!box) return;
-      box.innerHTML = YT_MOODS.map((m, i) => `<button type="button" data-yt-mood="${i}" class="px-2.5 py-1 rounded-full border border-[#E5D9CA] bg-[#FFFDF9] text-[11px] font-bold text-[#5C4E3E] hover:bg-red-50 hover:border-red-200">${escapeHtml(m.label)}</button>`).join('');
-    }
-
-    async function ytRunSearch_(q, autoplayFirst) {
-      q = String(q || '').trim().slice(0, 100);
-      if (!q) return;
-      if (!ytApiKey) {
-        // 沒金鑰的備援：開新分頁到 YouTube Music 搜尋
-        window.open('https://music.youtube.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener');
-        return;
-      }
-      const box = document.getElementById('yt-results');
-      box.classList.remove('hidden');
-      box.innerHTML = '<div class="text-center text-stone-400 text-xs py-3">搜尋中…</div>';
-      const url = 'https://www.googleapis.com/youtube/v3/search?' + new URLSearchParams({
-        part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: '10',
-        regionCode: 'TW', relevanceLanguage: 'zh-Hant', safeSearch: 'moderate', q: q, key: ytApiKey
-      });
-      try {
-        const res = await fetch(url);
-        const data = await res.json();
-        if (!res.ok) {
-          const reason = data && data.error && data.error.errors && data.error.errors[0] && data.error.errors[0].reason;
-          throw new Error(reason === 'quotaExceeded' ? '今天的免費搜尋額度用完了（每天約 100 次），台北時間下午 4 點重置' :
-                          reason === 'keyInvalid' ? '金鑰無效，請按「⚙ YouTube 金鑰」重新設定' :
-                          '搜尋失敗（' + res.status + (reason ? ' ' + reason : '') + '）');
-        }
-        ytLastResults = (data.items || []).filter(it => it && it.id && /^[A-Za-z0-9_-]{11}$/.test(it.id.videoId || '')).map(it => {
-          const thumb = (it.snippet.thumbnails && (it.snippet.thumbnails.default || it.snippet.thumbnails.medium) || {}).url || '';
-          return {
-            id: it.id.videoId,
-            title: ytDecode_(it.snippet.title).slice(0, 120),
-            channel: ytDecode_(it.snippet.channelTitle).slice(0, 60),
-            thumb: /^https:\/\/i\.ytimg\.com\//.test(thumb) ? thumb : ''
-          };
-        });
-        ytRenderResults_();
-        if (autoplayFirst && ytLastResults.length) ytAddResult_(0, true);
-      } catch (err) {
-        box.innerHTML = `<div class="text-center text-rose-600 text-xs py-3">${escapeHtml(err.message || '搜尋失敗')}</div>`;
-      }
-    }
-
-    function ytRenderResults_() {
-      const box = document.getElementById('yt-results');
-      box.classList.remove('hidden');
-      box.innerHTML = ytLastResults.map((r, i) => `
-        <div class="flex items-center gap-2 p-1.5 rounded-xl bg-[#FAF6F0] hover:bg-red-50">
-          ${r.thumb ? `<img src="${escapeHtml(r.thumb)}" alt="" loading="lazy" class="w-14 h-10 object-cover rounded-lg shrink-0" />` : ''}
-          <div class="flex-1 min-w-0">
-            <div class="text-xs font-bold text-[#3E362E] truncate" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}</div>
-            <div class="text-[10px] text-[#9A8A78] truncate">${escapeHtml(r.channel)}</div>
-          </div>
-          <button type="button" data-yt-res-play="${i}" class="px-2 py-1 rounded-lg bg-red-500 text-white text-[11px] font-black hover:bg-red-600" title="馬上播">▶</button>
-          <button type="button" data-yt-res-add="${i}" class="px-2 py-1 rounded-lg border border-red-200 text-red-700 text-[11px] font-black hover:bg-red-100" title="加到待播清單">＋</button>
-        </div>`).join('') + (ytLastResults.length ? '<button type="button" data-yt-res-close="1" class="w-full text-[11px] text-stone-400 hover:text-rose-600 py-1">收起搜尋結果</button>' :
-        '<div class="text-center text-stone-400 text-xs py-3">找不到可嵌入播放的結果，換個關鍵字試試</div>');
-    }
-
-    function ytAddResult_(i, playNow) {
-      const r = ytLastResults[i];
-      if (!r) return;
-      const item = { type: 'video', id: r.id, title: (r.title + (r.channel ? '｜' + r.channel : '')).slice(0, 120), by: '黃韋嘉', at: formatTaipeiNow() };
-      if (playNow) {
-        // 插在目前這首後面並馬上播
-        const pos = ytQueue.length ? ytIndex + 1 : 0;
-        ytQueue.splice(pos, 0, item);
-        ytSaveQueue_();
-        ytPlayAt(pos);
-      } else {
-        ytQueue.push(item);
-        ytSaveQueue_();
-        showToast('🎵 已加入待播清單：' + r.title, 'success');
-        if (ytQueue.length === 1 || !ytPlayer) ytPlayAt(ytQueue.length - 1); else renderYtQueue();
-      }
-    }
-
-    function ytSearch(event) {
-      event.preventDefault();
-      ytRunSearch_(document.getElementById('yt-search').value, false);
-    }
-
-    // 相似歌曲電台：YouTube 的「合輯（Mix）」清單 = 'RD' + 影片 ID，會一直自動接相似的歌
-    function ytCurrentVideoId_() {
-      try { const d = ytPlayer && ytPlayer.getVideoData && ytPlayer.getVideoData(); if (d && /^[A-Za-z0-9_-]{11}$/.test(d.video_id || '')) return d.video_id; } catch (e) {}
-      const cur = ytQueue[ytIndex];
-      return cur && cur.type === 'video' ? cur.id : '';
-    }
-    function ytStartRadio(fromAuto) {
-      const vid = ytCurrentVideoId_();
-      if (!vid) { if (!fromAuto) showToast('先播一首歌，再按「相似歌曲電台」', 'info'); return; }
-      let title = '';
-      try { title = (ytPlayer.getVideoData().title || '').slice(0, 60); } catch (e) {}
-      const item = { type: 'playlist', id: 'RD' + vid, title: '📻 相似歌曲電台：' + (title || vid), by: '黃韋嘉', at: formatTaipeiNow() };
-      ytQueue.splice(ytQueue.length ? ytIndex + 1 : 0, 0, item);
-      ytSaveQueue_();
-      ytPlayAt(ytQueue.length === 1 ? 0 : ytIndex + 1);
-      if (!fromAuto) showToast('📻 電台開始，會一直接著放相似的歌', 'success');
-    }
-
-    function ytSaveQueue_() {
-      extSave_(EXT_KEYS.YT_QUEUE, ytQueue.slice(-100));
-      extSave_(EXT_KEYS.YT_INDEX, ytIndex);
-    }
-
-    function ytLoadApi_(cb) {
-      if (ytApiState === 'ready') return cb();
-      const prev = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = function () { ytApiState = 'ready'; if (prev) prev(); cb(); };
-      if (ytApiState === 'loading') return;
-      ytApiState = 'loading';
-      const tag = document.createElement('script');
-      tag.src = 'https://www.youtube.com/iframe_api';
-      tag.onerror = () => { ytApiState = 'none'; showToast('YouTube 播放器載入失敗，請檢查網路', 'error'); };
-      document.head.appendChild(tag);
-    }
-
-    function ytPlayAt(i) {
-      if (!ytQueue.length) return;
-      ytIndex = Math.max(0, Math.min(i, ytQueue.length - 1));
-      ytSaveQueue_();
-      renderYtQueue();
-      const item = ytQueue[ytIndex];
-      document.getElementById('yt-empty').classList.add('hidden');
-      ytLoadApi_(() => {
-        if (!ytPlayer) {
-          ytPlayer = new YT.Player('yt-player', {
-            host: 'https://www.youtube-nocookie.com',
-            width: '100%', height: '100%',
-            videoId: item.type === 'video' ? item.id : undefined,
-            playerVars: Object.assign({ autoplay: 1, rel: 0, playsinline: 1 },
-              item.type === 'playlist' ? { listType: 'playlist', list: item.id } : {}),
-            events: {
-              onStateChange: e => {
-                if (e.data === YT.PlayerState.PLAYING) ytFillTitle_();
-                if (e.data === YT.PlayerState.ENDED && ytQueue[ytIndex] && ytQueue[ytIndex].type === 'video') ytNext();
-              },
-              onError: () => { showToast('這首無法嵌入播放（版權限制），自動跳下一首', 'error'); setTimeout(ytNext, 1200); }
-            }
-          });
-        } else if (item.type === 'playlist') {
-          ytPlayer.loadPlaylist({ listType: 'playlist', list: item.id });
-        } else {
-          ytPlayer.loadVideoById(item.id);
-        }
-      });
-    }
-
-    // 貼連結沒填歌名時，播放後用播放器回報的歌名補上（不需金鑰）
-    function ytFillTitle_() {
-      const cur = ytQueue[ytIndex];
-      if (!cur || cur.type !== 'video' || !/^歌曲 /.test(cur.title)) return;
-      try { const t = ytPlayer.getVideoData().title; if (t) { cur.title = String(t).slice(0, 120); ytSaveQueue_(); renderYtQueue(); } } catch (e) {}
-    }
-
-    function ytNext() {
-      if (ytIndex < ytQueue.length - 1) ytPlayAt(ytIndex + 1);
-      else if (ytAutoRadio && ytQueue[ytIndex] && ytQueue[ytIndex].type === 'video') ytStartRadio(true);
-      else showToast('已經是最後一首了', 'info');
-    }
-    function ytPrev() { if (ytIndex > 0) ytPlayAt(ytIndex - 1); }
-    function ytToggle() {
-      if (!ytPlayer || typeof ytPlayer.getPlayerState !== 'function') { if (ytQueue.length) ytPlayAt(ytIndex); return; }
-      if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
-    }
-    function ytRemove(i) {
-      ytQueue.splice(i, 1);
-      if (i < ytIndex) ytIndex--;
-      if (ytIndex >= ytQueue.length) ytIndex = Math.max(0, ytQueue.length - 1);
-      ytSaveQueue_();
-      renderYtQueue();
-    }
-    function ytClearQueue() {
-      if (!ytQueue.length || !confirm('清空整個待播清單？')) return;
-      ytQueue = []; ytIndex = 0; ytSaveQueue_();
-      if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
-      document.getElementById('yt-empty').classList.remove('hidden');
-      renderYtQueue();
-    }
-
-    function renderYtQueue() {
-      const ol = document.getElementById('yt-queue');
-      if (!ol) return;
-      document.getElementById('yt-queue-count').textContent = ytQueue.length;
-      const cur = ytQueue[ytIndex];
-      document.getElementById('yt-now').textContent = cur ? '▶ 正在播放：' + cur.title : '—';
-      ol.innerHTML = ytQueue.map((q, i) => `
-        <li class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl ${i === ytIndex ? 'bg-red-50 border border-red-200' : 'bg-[#FAF6F0]'}">
-          <span class="font-mono text-[#9A8A78] w-5 text-right">${i === ytIndex ? '▶' : i + 1}</span>
-          <button type="button" data-yt-play="${i}" class="flex-1 min-w-0 text-left truncate font-bold text-[#3E362E] hover:text-red-600">${q.type === 'playlist' ? '📃 ' : ''}${escapeHtml(q.title)}</button>
-          <button type="button" data-yt-del="${i}" class="text-stone-400 hover:text-rose-600" title="移除">✕</button>
-        </li>`).join('') || '<li class="text-stone-400 text-center py-3">（空的，先點一首歌吧）</li>';
-    }
-
     function initOfficeExtras() {
       const g = extLoad_(EXT_KEYS.GOALS, []);
       goals = Array.isArray(g) ? g.filter(x => x && typeof x.text === 'string' && typeof x.id === 'string') : [];
       renderGoals();
       switchGoalTab(extLoad_(EXT_KEYS.GOAL_TAB, 'mine'));
 
-      const q = extLoad_(EXT_KEYS.YT_QUEUE, []);
-      ytQueue = Array.isArray(q) ? q.filter(x => x && /^[A-Za-z0-9_-]{10,64}$/.test(String(x.id)) && (x.type === 'video' || x.type === 'playlist')) : [];
-      ytIndex = Math.min(Number(extLoad_(EXT_KEYS.YT_INDEX, 0)) || 0, Math.max(0, ytQueue.length - 1));
-      ytApiKey = (function () { try { return (localStorage.getItem(EXT_KEYS.YT_API_KEY) || '').trim(); } catch (e) { return ''; } })();
-      ytAutoRadio = !!extLoad_(EXT_KEYS.YT_AUTO_RADIO, false);
-      document.getElementById('yt-auto-radio').checked = ytAutoRadio;
-      ytRenderKeyStatus_();
-      ytRenderMoods_();
-      document.getElementById('yt-moods').addEventListener('click', e => {
-        const t = e.target.closest('[data-yt-mood]');
-        if (!t) return;
-        const m = YT_MOODS[Number(t.dataset.ytMood)];
-        if (m) { document.getElementById('yt-search').value = m.q; ytRunSearch_(m.q, true); }
-      });
-      document.getElementById('yt-results').addEventListener('click', e => {
-        const t = e.target.closest('[data-yt-res-play],[data-yt-res-add],[data-yt-res-close]');
-        if (!t) return;
-        if (t.dataset.ytResClose) { document.getElementById('yt-results').classList.add('hidden'); return; }
-        if (t.dataset.ytResPlay !== undefined) ytAddResult_(Number(t.dataset.ytResPlay), true);
-        else ytAddResult_(Number(t.dataset.ytResAdd), false);
-      });
-      // 貼上連結自動加入，不用再按按鈕
-      document.getElementById('yt-url').addEventListener('paste', () => setTimeout(() => {
-        if (parseYouTubeUrl(document.getElementById('yt-url').value)) document.getElementById('yt-url').form.requestSubmit();
-      }, 0));
-      renderYtQueue(); // 不自動播放（瀏覽器會擋自動播放），按 ⏯ 或點清單上的歌開始
 
       // 事件委派（不在 HTML 裡組 onclick 字串，避免注入）
       document.getElementById('goal-list').addEventListener('click', e => {
         const t = e.target.closest('[data-goal-toggle],[data-goal-del]');
         if (!t) return;
         if (t.dataset.goalToggle) toggleGoal(t.dataset.goalToggle); else deleteGoal(t.dataset.goalDel);
-      });
-      document.getElementById('yt-queue').addEventListener('click', e => {
-        const t = e.target.closest('[data-yt-play],[data-yt-del]');
-        if (!t) return;
-        if (t.dataset.ytPlay !== undefined) ytPlayAt(Number(t.dataset.ytPlay)); else ytRemove(Number(t.dataset.ytDel));
       });
     }
 
